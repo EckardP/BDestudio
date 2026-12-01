@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Simulacros para aprender · Bases de Datos</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <main>
+    <header>
+      <div class="tag" id="header-tag">Bases de Datos · Simulacros de estudio</div>
+      <h1 id="header-title">Estudia haciendo simulacros</h1>
+      <p id="header-subtitle">Selecciona un simulacro, practica con retroalimentación estructurada y refuerza tus errores.</p>
+      <span class="pill header-pill" id="header-pill">Práctica activa · Revisión detallada</span>
+    </header>
+
+    <section id="setup" class="panel" aria-labelledby="setup-heading">
+      <h2 id="setup-heading">Elige tu simulacro y modalidad</h2>
+      <p>
+        Empieza con <strong>Aprender practicando</strong>: responde, comprueba y revisa por qué es correcta,
+        por qué fallan los distractores y qué pista del enunciado lo determina.
+        El <strong>modo examen</strong> reserva la retroalimentación para el final.
+      </p>
+
+      <div class="setup-controls">
+        <div class="field field-full">
+          <label for="quiz-select">Simulacro</label>
+          <select id="quiz-select" disabled>
+            <option value="">Cargando simulacros...</option>
+          </select>
+        </div>
+
+        <div id="quiz-meta" class="quiz-meta" hidden>
+          <p id="quiz-meta-subtitle" class="quiz-meta-subtitle"></p>
+          <div class="row between meta-stats">
+            <span id="quiz-meta-counts" class="muted"></span>
+            <button id="reset-seen" class="ghost small-btn" type="button">Reiniciar historial visto</button>
+          </div>
+          <div id="quiz-meta-groups" class="pill-list" aria-label="Bloques temáticos del simulacro"></div>
+        </div>
+
+        <div class="row">
+          <div class="field">
+            <label for="mode">Modalidad</label>
+            <select id="mode">
+              <option value="practice">Aprender practicando</option>
+              <option value="exam">Examen: revisión al terminar</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="count">Preguntas</label>
+            <select id="count">
+              <option value="20">20 · Repaso mixto</option>
+              <option value="40">40 · Repaso amplio</option>
+              <option value="all">Todas las disponibles</option>
+              <option value="custom">Personalizada</option>
+            </select>
+          </div>
+
+          <div class="field" id="custom-count-wrap" hidden>
+            <label for="custom-count">Cantidad</label>
+            <input id="custom-count" type="number" min="1" max="100" value="10" inputmode="numeric">
+          </div>
+
+          <button class="primary start-btn" id="start" type="button" disabled>Comenzar</button>
+        </div>
+      </div>
+
+      <p id="setup-error" class="error-msg" role="alert" hidden></p>
+
+      <p class="muted" id="setup-help">
+        Cada intento distribuye preguntas entre todos los bloques definidos en el simulacro y prioriza preguntas
+        aún no vistas. El historial se guarda en este navegador de forma independiente para cada simulacro.
+      </p>
+    </section>
+
+    <section id="quiz" class="panel" hidden aria-live="off">
+      <div class="row between quiz-topbar">
+        <div class="row">
+          <button id="back-menu" class="ghost small-btn" type="button">← Menú de simulacros</button>
+          <span id="progress" class="progress-label"></span>
+        </div>
+        <div class="row">
+          <span id="group-badge" class="pill"></span>
+          <span id="topic" class="pill"></span>
+        </div>
+      </div>
+
+      <div class="bar" aria-hidden="true"><div class="fill" id="fill"></div></div>
+
+      <h2 id="prompt" tabindex="-1"></h2>
+      <div id="options" role="radiogroup" aria-label="Opciones de respuesta"></div>
+      <div id="feedback" role="status" aria-live="polite" hidden></div>
+
+      <div class="row controls">
+        <button id="prev" type="button">Anterior</button>
+        <button id="check" class="primary" type="button">Comprobar</button>
+        <button id="next" type="button">Siguiente</button>
+      </div>
+
+      <div id="nav" class="grid" aria-label="Navegar por preguntas"></div>
+
+      <div class="row between controls">
+        <span id="answered" class="muted"></span>
+        <button id="finish" type="button">Terminar y calificar</button>
+      </div>
+      <p id="notice" role="status"></p>
+    </section>
+
+    <section id="results" class="panel" hidden>
+      <div class="row between">
+        <h2>Tu resultado</h2>
+        <button id="results-menu" class="ghost small-btn" type="button">← Menú de simulacros</button>
+      </div>
+      <p id="score" class="score"></p>
+      <p id="summary"></p>
+
+      <div class="row controls">
+        <button id="retry" class="primary" type="button">Otro simulacro</button>
+        <button id="mistakes" type="button">Practicar errores</button>
+        <button id="print" type="button">Imprimir revisión</button>
+      </div>
+
+      <h2>Revisión de respuestas</h2>
+      <div id="review"></div>
+    </section>
+
+    <footer>
+      <p id="footer-sources"><strong>Fuentes del temario:</strong> documentación destilada en <code>docs_md/</code>.</p>
+      <p>
+        Preguntas didácticas para aprendizaje activo. No son preguntas oficiales ni predicen la nota del parcial.
+        El progreso de preguntas vistas se conserva localmente por simulacro en tu navegador.
+      </p>
+    </footer>
+  </main>
+</body>
+</html>

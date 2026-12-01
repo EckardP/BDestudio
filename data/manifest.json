@@ -1,0 +1,20 @@
+[
+  {
+    "id": "corte1-distribuidas",
+    "title": "Corte 1 · Bases de Datos Distribuidas, Indexación y Federación",
+    "subtitle": "Bases de datos · Corte 1 (80 preguntas · 4 bloques)",
+    "file": "data/corte1_distribuidas.json"
+  },
+  {
+    "id": "corte2-bigdata-nosql",
+    "title": "Corte 2 · Big Data, NoSQL y Motores Distribuidos",
+    "subtitle": "Bases de datos · Corte 2 (80 preguntas · 4 bloques)",
+    "file": "data/corte2_bigdata_nosql.json"
+  },
+  {
+    "id": "corte3-bodegas-lagos",
+    "title": "Corte 3 · Bodegas de Datos, Data Lakes y Lakehouse",
+    "subtitle": "Bases de datos · Corte 3 (80 preguntas · 4 bloques)",
+    "file": "data/corte3_bodegas_lagos.json"
+  }
+]

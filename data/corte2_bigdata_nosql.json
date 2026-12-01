@@ -1,0 +1,1783 @@
+{
+  "id": "corte2-bigdata-nosql",
+  "title": "Corte 2 · Big Data, NoSQL y Motores Distribuidos",
+  "subtitle": "Bases de datos · Corte 2",
+  "sources": [
+    "Corte_2/Guia_BigData_NoSQL.md",
+    "Corte_2/Lectura_BigData_NoSQL.md",
+    "Corte_2/Paper_Bigtable.md",
+    "Corte_2/Paper_MapReduce.md",
+    "Corte_2/Taller_6_MongoDB.md",
+    "Corte_2/Taller_7_Neo4j.md",
+    "Corte_2/Taller_8_Redis.md",
+    "Corte_2/Taller_9_Cassandra.md"
+  ],
+  "groups": [
+    "Fundamentos Big Data, CAP, BASE y Modelado NoSQL",
+    "Arquitectura Distribuida: Bigtable y MapReduce",
+    "Talleres Aplicados: MongoDB y Neo4j",
+    "Talleres Aplicados: Redis y Cassandra"
+  ],
+  "questions": [
+    {
+      "id": 1,
+      "group": 0,
+      "topic": "Modelo de las 5 V (Veracidad vs. Valor)",
+      "q": "En TiendaXpress, el equipo de logística descubre que miles de pedidos llegan con direcciones de envío incompletas o mal digitadas por los clientes, provocando devoluciones antes de poder analizar zonas de entrega. ¿Qué dimensión del modelo de las 5 V describe directamente este problema?",
+      "options": [
+        "Variedad, porque las direcciones se capturan en formatos semiestructurados y texto libre.",
+        "Valor, porque indica que los registros de envío carecen de utilidad para la toma de decisiones.",
+        "Veracidad, porque refleja fallas de calidad, exactitud y confiabilidad en los datos capturados.",
+        "Velocidad, porque los errores impiden actualizar el inventario en tiempo real tras cada compra."
+      ],
+      "answer": 2,
+      "why_correct": "En el modelo de las 5 V, la Veracidad mide la calidad, confiabilidad y exactitud de los datos, incluyendo registros incompletos, duplicados o inconsistentes como direcciones mal digitadas.",
+      "option_feedback": [
+        "Incorrecto: la Variedad se refiere a la coexistencia de distintos formatos (tablas, JSON, imágenes), no a errores de digitación.",
+        "Incorrecto: el Valor apunta a extraer conocimiento útil para decisiones, no a la presencia de errores de calidad en la entrada.",
+        "Correcto: tanto la Guía como la Lectura citan datos incompletos o direcciones mal digitadas como ejemplo directo de Veracidad.",
+        "Incorrecto: la Velocidad alude al ritmo de generación y procesamiento continuo de los datos, no a su confiabilidad."
+      ],
+      "key_clue": "direcciones de envío incompletas o mal digitadas por los clientes",
+      "source": "Corte_2/Guia_BigData_NoSQL.md — Sección 1.2 Modelo de las 5 V"
+    },
+    {
+      "id": 2,
+      "group": 0,
+      "topic": "Definición relativa de Big Data",
+      "q": "Un analista afirma que un conjunto de datos solo puede considerarse Big Data cuando supera los 100 terabytes almacenados. Según la lectura técnica, ¿por qué esta afirmación es imprecisa?",
+      "options": [
+        "Porque Big Data exige obligatoriamente que los datos sean no estructurados como video o audio.",
+        "Porque el umbral estándar aceptado por Gartner comienza a partir de un petabyte histórico.",
+        "Porque el concepto solo aplica a sistemas distribuidos que operen bajo consistencia eventual.",
+        "Porque la definición es relativa y depende de si volumen, velocidad o variedad superan las herramientas convencionales."
+      ],
+      "answer": 3,
+      "why_correct": "Big Data se define de forma deliberadamente relativa: no fija un umbral numérico de tamaño, sino la relación entre volumen, velocidad o variedad y la capacidad de las herramientas convencionales.",
+      "option_feedback": [
+        "Incorrecto: Big Data abarca datos estructurados, semiestructurados y no estructurados conviviendo.",
+        "Incorrecto: Gartner formalizó las 3 V (volumen, velocidad, variedad), no un umbral numérico fijo de un petabyte.",
+        "Incorrecto: el modelo de consistencia es una propiedad de bases distribuidas, no la definición de Big Data.",
+        "Correcto: la lectura destaca que no existe un límite fijo de tamaño; importa si las características superan las herramientas tradicionales."
+      ],
+      "key_clue": "solo puede considerarse Big Data cuando supera los 100 terabytes",
+      "source": "Corte_2/Lectura_BigData_NoSQL.md — Sección 1.1 Definición formal y evolución"
+    },
+    {
+      "id": 3,
+      "group": 0,
+      "topic": "Niveles de analítica de datos",
+      "q": "Una plataforma de comercio electrónico ya estima qué clientes tienen alta probabilidad de abandonar la compra y ahora combina ese modelo con reglas de optimización para determinar automáticamente qué cupón ofrecer a cada usuario. ¿A qué nivel de analítica corresponde esta etapa?",
+      "options": [
+        "Analítica descriptiva, ya que resume indicadores históricos de conversión de clientes.",
+        "Analítica prescriptiva, ya que integra predicciones con reglas de decisión para sugerir acciones.",
+        "Analítica predictiva, ya que proyecta eventos futuros con modelos estadísticos.",
+        "Analítica diagnóstica, ya que busca correlaciones para explicar por qué abandonan."
+      ],
+      "answer": 1,
+      "why_correct": "La analítica prescriptiva responde a '¿qué se debería hacer?' combinando modelos predictivos con reglas de decisión u optimización para recomendar o automatizar acciones.",
+      "option_feedback": [
+        "Incorrecto: la descriptiva responde '¿qué sucedió?' mediante reportes e indicadores históricos.",
+        "Correcto: al combinar el modelo predictivo con reglas de optimización para decidir qué cupón ofrecer, se ubica en analítica prescriptiva.",
+        "Incorrecto: la predictiva llega hasta estimar la probabilidad de abandono, pero no determina la acción óptima.",
+        "Incorrecto: la diagnóstica responde '¿por qué sucedió?' analizando correlaciones entre variables."
+      ],
+      "key_clue": "combina ese modelo con reglas de optimización para determinar automáticamente qué cupón ofrecer",
+      "source": "Corte_2/Lectura_BigData_NoSQL.md — Sección 1.3 Tipologías de datos y niveles de analítica"
+    },
+    {
+      "id": 4,
+      "group": 0,
+      "topic": "Tipologías de datos según estructura",
+      "q": "En TiendaXpress conviven registros de facturación en tablas fijas, reseñas de productos en documentos JSON con campos opcionales y fotografías subidas por compradores. ¿Cómo se clasifican respectivamente estas tres fuentes?",
+      "options": [
+        "Estructurados, semiestructurados y no estructurados.",
+        "Semiestructurados, estructurados y no estructurados.",
+        "Estructurados, no estructurados y semiestructurados.",
+        "Estructurados, semiestructurados y transaccionales."
+      ],
+      "answer": 0,
+      "why_correct": "Las tablas con filas y columnas fijas son datos estructurados; los documentos JSON con etiquetas/jerarquías flexibles son semiestructurados; las imágenes carecen de modelo predefinido y son no estructuradas.",
+      "option_feedback": [
+        "Correcto: corresponde exactamente a la clasificación de tablas fijas (estructurados), JSON (semiestructurados) e imágenes (no estructurados).",
+        "Incorrecto: los registros en tablas con esquema fijo son estructurados, no semiestructurados.",
+        "Incorrecto: invierte la naturaleza del JSON (que sí tiene organización parcial jerárquica) y de las fotografías.",
+        "Incorrecto: 'transaccionales' no es una de las tres tipologías estructurales y las fotografías son no estructuradas."
+      ],
+      "key_clue": "tablas fijas, documentos JSON con campos opcionales y fotografías",
+      "source": "Corte_2/Lectura_BigData_NoSQL.md — Sección 1.3 Tipologías de datos y niveles de analítica"
+    },
+    {
+      "id": 5,
+      "group": 0,
+      "topic": "Limitaciones del modelo relacional a gran escala",
+      "q": "Una aplicación con cientos de millones de registros intenta escalar su base relacional tradicional repartiendo tablas normalizadas entre decenas de servidores. ¿Qué fenómeno técnico degrada principalmente su rendimiento en este escenario?",
+      "options": [
+        "La imposibilidad de definir llaves primarias y foráneas cuando existen más de dos servidores.",
+        "El alto costo de red y coordinación al ejecutar operaciones JOIN y mantener transacciones ACID distribuidas.",
+        "La ausencia de un lenguaje declarativo estandarizado para consultar tablas particionadas.",
+        "La incapacidad del motor relacional para aplicar índices sobre columnas numéricas."
+      ],
+      "answer": 1,
+      "why_correct": "Escalar horizontalmente un RDBMS tradicional es complejo porque mantener integridad referencial, transacciones ACID distribuidas y ejecutar JOIN entre tablas repartidas en varios nodos implica costosas transferencias de red.",
+      "option_feedback": [
+        "Incorrecto: las llaves primarias y foráneas siguen existiendo, el problema es el costo de mantenerlas distribuidas.",
+        "Correcto: la Guía y la Lectura señalan el costo de los JOIN distribuidos en red y de sostener ACID entre nodos como cuellos de botella clave.",
+        "Incorrecto: SQL es justamente una fortaleza del modelo relacional como lenguaje declarativo estandarizado.",
+        "Incorrecto: los motores relacionales son muy eficientes indexando columnas numéricas; su límite está en la escala horizontal."
+      ],
+      "key_clue": "repartiendo tablas normalizadas entre decenas de servidores",
+      "source": "Corte_2/Lectura_BigData_NoSQL.md — Sección 2.1 Limitaciones estructurales del modelo relacional"
+    },
+    {
+      "id": 6,
+      "group": 0,
+      "topic": "Esquema rígido vs. datos evolutivos",
+      "q": "Un equipo almacena eventos de interacción web y reseñas cuyos atributos cambian cada semana según la campaña comercial. Si persisten esos datos en una tabla relacional clásica, ¿qué problema operativo enfrentan con frecuencia?",
+      "options": [
+        "La obligación de ejecutar comandos ALTER TABLE frecuentes, lentos y riesgosos en producción, además de columnas vacías.",
+        "La pérdida automática de las garantías de durabilidad en cada reinicio del servidor.",
+        "La imposibilidad de realizar consultas agregadas como promedios o conteos sobre los registros.",
+        "La necesidad de migrar todos los datos a archivos binarios sin capacidad de filtrado."
+      ],
+      "answer": 0,
+      "why_correct": "El esquema rígido exige definir columnas y tipos por adelantado; ante atributos opcionales cambiantes obliga a ejecutar ALTER TABLE riesgosos en producción o tolerar tablas llenas de valores nulos.",
+      "option_feedback": [
+        "Correcto: la Guía destaca explícitamente que los atributos cambiantes obligan a ALTER TABLE lentos y riesgosos en producción o a decenas de columnas vacías.",
+        "Incorrecto: la durabilidad de ACID no se pierde por cambiar atributos del negocio.",
+        "Incorrecto: SQL destaca precisamente en agregaciones; el problema aquí es la rigidez del esquema.",
+        "Incorrecto: el almacenamiento binario ocurre con datos no estructurados como video o imágenes, no por atributos opcionales."
+      ],
+      "key_clue": "atributos cambian cada semana según la campaña comercial",
+      "source": "Corte_2/Guia_BigData_NoSQL.md — Sección 2.2 Limitaciones en escenarios de gran escala"
+    },
+    {
+      "id": 7,
+      "group": 0,
+      "topic": "Teorema CAP en redes reales",
+      "q": "Durante una revisión de arquitectura, un desarrollador propone diseñar un clúster distribuido 'CA' (consistente y disponible) descartando la tolerancia a particiones para evitar compromisos. ¿Por qué esa propuesta es inviable en sistemas distribuidos reales?",
+      "options": [
+        "Porque los protocolos de consenso distribuido eliminan la disponibilidad incluso en redes perfectamente estables.",
+        "Porque la tolerancia a particiones solo puede omitirse en bases de datos NoSQL orientadas a grafos.",
+        "Porque el teorema CAP prohíbe explícitamente combinar consistencia con disponibilidad incluso cuando no existen fallas de red.",
+        "Porque las particiones de red son inevitables en sistemas distribuidos reales, por lo que P no es opcional y la disyuntiva real es C vs. A."
+      ],
+      "answer": 3,
+      "why_correct": "En redes reales las fallas de comunicación entre nodos son inevitables; por ello P siempre debe garantizarse y el compromiso práctico ante una partición se reduce a priorizar consistencia (CP) o disponibilidad (AP).",
+      "option_feedback": [
+        "Incorrecto: los protocolos de consenso sacrifican disponibilidad en particiones para preservar consistencia, no en operación normal.",
+        "Incorrecto: ninguna familia distribuida escapa a la inevitabilidad de las fallas de red.",
+        "Incorrecto: CAP aplica cuando ocurre una partición de red; sin partición un sistema puede ser consistente y disponible.",
+        "Correcto: tanto la Guía como la Lectura enfatizan que P no es opcional en sistemas distribuidos reales; ante partición se elige entre CP y AP."
+      ],
+      "key_clue": "clúster distribuido 'CA' descartando la tolerancia a particiones",
+      "source": "Corte_2/Lectura_BigData_NoSQL.md — Sección 2.2 Teorema CAP"
+    },
+    {
+      "id": 8,
+      "group": 0,
+      "topic": "Contraste entre sistemas CP y AP",
+      "q": "Un enlace de red se corta y divide un clúster de base de datos en dos subgrupos aislados. En el sistema X, ciertos nodos rechazan solicitudes para impedir lecturas o escrituras divergentes; en el sistema Y, todos los nodos siguen respondiendo aunque entreguen datos temporalmente desactualizados. ¿Cómo se clasifican X e Y?",
+      "options": [
+        "X es CP (ej. HBase o MongoDB por defecto) e Y es AP (ej. Cassandra o DynamoDB).",
+        "X es ACID puro no distribuido e Y es un sistema multimodelo NewSQL.",
+        "X es AP (ej. Cassandra o DynamoDB) e Y es CP (ej. HBase o MongoDB por defecto).",
+        "Ambos son CP porque toleran la partición de red sin perder datos confirmados."
+      ],
+      "answer": 0,
+      "why_correct": "Los sistemas CP (como HBase o MongoDB por defecto) sacrifican disponibilidad en nodos aislados para proteger la consistencia; los AP (como Cassandra, DynamoDB o CouchDB) siguen respondiendo aunque puedan servir versiones desactualizadas.",
+      "option_feedback": [
+        "Correcto: coincide exactamente con la tabla de sistemas CP vs. AP de la Lectura Técnica.",
+        "Incorrecto: ambos escenarios corresponden a sistemas distribuidos evaluados bajo CAP.",
+        "Incorrecto: invierte la definición y los ejemplos de CP y AP.",
+        "Incorrecto: tolerar particiones es común a ambos (la letra P), pero su reacción difiere entre C y A."
+      ],
+      "key_clue": "X rechaza solicitudes para impedir divergencia; Y sigue respondiendo con datos desactualizados",
+      "source": "Corte_2/Lectura_BigData_NoSQL.md — Sección 2.2 Teorema CAP"
+    },
+    {
+      "id": 9,
+      "group": 0,
+      "topic": "Consistencia eventual según el dominio",
+      "q": "Un arquitecto evalúa adoptar consistencia eventual en dos módulos de un portal bancario-comercial: (1) el cálculo del promedio público de calificaciones de comercios aliados y (2) la transferencia de dinero entre cuentas de ahorro. ¿Cuál es la evaluación correcta?",
+      "options": [
+        "Es aceptable en el promedio de calificaciones, pero inaceptable en transferencias entre cuentas bancarias.",
+        "Es aceptable en transferencias bancarias si se utiliza un motor documental con esquema flexible.",
+        "Es aceptable en ambos módulos siempre que las réplicas converjan en menos de un minuto.",
+        "Es inaceptable en ambos módulos porque la consistencia eventual implica pérdida permanente de datos."
+      ],
+      "answer": 0,
+      "why_correct": "La consistencia eventual es válida en casos donde un breve desfase no afecta la operación (como promedios de reseñas), pero es inaceptable en saldos bancarios o transferencias que exigen consistencia transaccional estricta (ACID).",
+      "option_feedback": [
+        "Correcto: la Guía utiliza precisamente promedios de calificaciones frente a saldos bancarios para ilustrar cuándo aplica.",
+        "Incorrecto: el esquema flexible no resuelve el requisito de consistencia financiera estricta.",
+        "Incorrecto: un desfase incluso de segundos en saldos bancarios puede permitir sobregiros o doble gasto.",
+        "Incorrecto: la consistencia eventual no implica pérdida permanente, sino convergencia diferida cuando cesan las escrituras."
+      ],
+      "key_clue": "promedio público de calificaciones vs. transferencia de dinero entre cuentas",
+      "source": "Corte_2/Guia_BigData_NoSQL.md — Sección 2.4 Consistencia eventual"
+    },
+    {
+      "id": 10,
+      "group": 0,
+      "topic": "Modelo BASE y Soft state",
+      "q": "Dentro del acrónimo BASE (Basically Available, Soft state, Eventually consistent), ¿qué fenómeno concreto describe la propiedad 'Soft state'?",
+      "options": [
+        "Que los datos residen exclusivamente en memoria volátil y se pierden si se reinicia el servidor.",
+        "Que el estado interno del sistema puede cambiar con el tiempo incluso sin nuevas entradas del cliente, mientras se propagan réplicas.",
+        "Que las transacciones se confirman primero en disco y luego se validan contra llaves foráneas.",
+        "Que el esquema de las colecciones puede modificarse dinámicamente sin ejecutar sentencias DDL."
+      ],
+      "answer": 1,
+      "why_correct": "En BASE, 'Soft state' significa que el estado interno de un nodo puede cambiar sin recibir nuevas solicitudes externas porque las actualizaciones continúan propagándose de forma asíncrona entre réplicas.",
+      "option_feedback": [
+        "Incorrecto: Soft state no significa ausencia de persistencia en disco, sino mutabilidad por convergencia de réplicas.",
+        "Correcto: es la definición exacta de Soft state en la transición de ACID a BASE.",
+        "Incorrecto: las llaves foráneas pertenecen al modelo relacional y no explican Soft state.",
+        "Incorrecto: eso describe el esquema flexible de NoSQL, no la propiedad Soft state de BASE."
+      ],
+      "key_clue": "propiedad 'Soft state' dentro de BASE",
+      "source": "Corte_2/Lectura_BigData_NoSQL.md — Sección 2.3 Consistencia eventual y transición de ACID a BASE"
+    },
+    {
+      "id": 11,
+      "group": 0,
+      "topic": "Dynamo: Relojes vectoriales",
+      "q": "En un sistema inspirado en Amazon Dynamo, dos usuarios modifican concurrentemente el mismo carrito de compras durante una partición de red, generando versiones divergentes. ¿Qué mecanismo utiliza Dynamo para rastrear el orden causal y detectar estos conflictos?",
+      "options": [
+        "Sellos de tiempo físicos sincronizados al microsegundo que descartan siempre la copia más antigua.",
+        "Transacciones distribuidas en dos fases que abortan automáticamente la segunda escritura.",
+        "Relojes vectoriales (vector clocks) que registran la causalidad de versiones para resolver conflictos con ayuda de la aplicación.",
+        "Bloqueos pesimistas globales coordinados por un servidor maestro único."
+      ],
+      "answer": 2,
+      "why_correct": "Dynamo emplea relojes vectoriales (vector clocks) para rastrear el orden causal entre versiones concurrentes de un mismo objeto y detectar conflictos cuya reconciliación es asistida por la aplicación.",
+      "option_feedback": [
+        "Incorrecto: depender solo de relojes físicos no rastrea causalidad ni preserva ambas versiones en conflicto.",
+        "Incorrecto: el commit en dos fases sacrificaría disponibilidad ante particiones.",
+        "Correcto: la Lectura detalla que los vector clocks rastrean causalidad y permiten detección/resolución de conflictos asistida por la aplicación.",
+        "Incorrecto: Dynamo evita bloqueos globales y coordinadores centrales para preservar alta disponibilidad."
+      ],
+      "key_clue": "modifican concurrentemente durante una partición generando versiones divergentes",
+      "source": "Corte_2/Lectura_BigData_NoSQL.md — Sección 2.3 Consistencia eventual y transición de ACID a BASE"
+    },
+    {
+      "id": 12,
+      "group": 0,
+      "topic": "Dynamo: Cuórum configurable (N, R, W)",
+      "q": "En una base de datos tipo Dynamo con factor de replicación N, mínimo de réplicas en lectura R y mínimo en escritura W, ¿por qué se afirma que CAP no es una etiqueta estática e inmutable para el motor?",
+      "options": [
+        "Porque aumentar W por encima de N garantiza simultáneamente consistencia, disponibilidad y tolerancia a particiones.",
+        "Porque al fijar N = 1 el sistema elimina por completo la posibilidad de particiones de red.",
+        "Porque los parámetros R y W se encargan únicamente de comprimir los bloques antes de escribir en disco.",
+        "Porque ajustar N, R y W permite inclinar cada operación hacia consistencia fuerte o hacia disponibilidad máxima según la aplicación."
+      ],
+      "answer": 3,
+      "why_correct": "El cuórum configurable (N, R, W) demuestra que los motores modernos permiten ajustar dinámicamente el balance entre consistencia y disponibilidad según las necesidades de cada carga u operación.",
+      "option_feedback": [
+        "Incorrecto: W no puede superar a N y ningún ajuste viola el límite teórico del teorema CAP.",
+        "Incorrecto: tener una sola réplica no evita particiones de red ni aporta tolerancia a fallos.",
+        "Incorrecto: R y W gobiernan el número mínimo de réplicas que responden a lecturas y escrituras, no la compresión.",
+        "Correcto: la Lectura subraya que ajustar N, R y W acerca el sistema a consistencia fuerte o a disponibilidad máxima."
+      ],
+      "key_clue": "parámetros (N, R, W) y por qué CAP no es una etiqueta estática",
+      "source": "Corte_2/Lectura_BigData_NoSQL.md — Sección 2.3 y Puntos clave"
+    },
+    {
+      "id": 13,
+      "group": 0,
+      "topic": "Arquitectura poliglota de persistencia",
+      "q": "En TiendaXpress se decide mantener PostgreSQL para pedidos y pagos, usar Redis para carritos de compra, MongoDB para el catálogo de productos, Cassandra para sensores RFID de bodega y Neo4j para recomendaciones. ¿Qué principio arquitectónico refleja esta decisión?",
+      "options": [
+        "Desnormalización total orientada a eliminar el uso de SQL en entornos de comercio electrónico.",
+        "Arquitectura poliglota de persistencia, asignando a cada motor la carga de trabajo que mejor resuelve.",
+        "Consolidación en una base de datos multimodelo que unifica todos los datos bajo un solo motor.",
+        "Reemplazo progresivo del modelo relacional por bases NoSQL de propósito único."
+      ],
+      "answer": 1,
+      "why_correct": "La arquitectura poliglota de persistencia combina distintas tecnologías (SQL y familias NoSQL) dentro de una misma organización para que cada motor atienda el patrón de datos y consulta para el cual fue diseñado.",
+      "option_feedback": [
+        "Incorrecto: SQL sigue siendo central para pedidos y pagos en la arquitectura resultante.",
+        "Correcto: es la definición exacta de arquitectura poliglota de persistencia ilustrada en TiendaXpress.",
+        "Incorrecto: una base multimodelo usa un único motor para varios modelos, mientras aquí se combinan cinco motores distintos.",
+        "Incorrecto: NoSQL no reemplaza a SQL; PostgreSQL se mantiene deliberadamente para transacciones ACID."
+      ],
+      "key_clue": "combinar PostgreSQL, Redis, MongoDB, Cassandra y Neo4j en una misma organización",
+      "source": "Corte_2/Guia_BigData_NoSQL.md — Secciones 3.3 y 6.3"
+    },
+    {
+      "id": 14,
+      "group": 0,
+      "topic": "Ecosistema Big Data: flujo integrado",
+      "q": "En el flujo de Big Data de TiendaXpress, cada clic del usuario debe actualizar recomendaciones casi en tiempo real y, simultáneamente, quedar almacenado para ejecutar análisis históricos semanales de tendencias. ¿Qué combinación de capas describe la Guía para resolver este flujo?",
+      "options": [
+        "Ingesta directa en PostgreSQL replicada mediante triggers SQL hacia tablas temporales de Redis.",
+        "Ingesta con Apache Kafka hacia la base de grafos en tiempo real y hacia almacenamiento distribuido (HDFS/nube) procesado con Spark.",
+        "Almacenamiento exclusivo en Neo4j con respaldos semanales procesados únicamente desde cqlsh.",
+        "Captura por lotes con HDFS una vez por semana para alimentar en tiempo real el motor de recomendaciones."
+      ],
+      "answer": 1,
+      "why_correct": "La Guía describe que el clic entra por Apache Kafka hacia dos destinos: la base de grafos para recomendaciones en tiempo real y almacenamiento distribuido tipo HDFS/nube para análisis históricos semanales con Spark.",
+      "option_feedback": [
+        "Incorrecto: PostgreSQL y Redis no cumplen el rol de ingesta en flujo ni de procesamiento analítico distribuido.",
+        "Correcto: integra las capas de ingesta (Kafka), persistencia especializada (grafos + HDFS/nube) y procesamiento masivo (Spark).",
+        "Incorrecto: Neo4j no almacena el histórico masivo de clics ni cqlsh es la herramienta de Neo4j.",
+        "Incorrecto: una captura semanal por lotes contradice el requisito de actualización en tiempo real."
+      ],
+      "key_clue": "clic del usuario hacia recomendaciones en tiempo real y análisis históricos semanales",
+      "source": "Corte_2/Guia_BigData_NoSQL.md — Sección 5 El ecosistema de tecnologías de Big Data"
+    },
+    {
+      "id": 15,
+      "group": 0,
+      "topic": "Procesamiento distribuido: Spark vs. MapReduce",
+      "q": "Un equipo de ciencia de datos ejecuta algoritmos iterativos de machine learning sobre varios terabytes de historial de compras. ¿Por qué suele preferirse Apache Spark sobre MapReduce clásico para este tipo de carga?",
+      "options": [
+        "Porque Spark reemplaza la necesidad de almacenamiento distribuido al no requerir discos en el clúster.",
+        "Porque MapReduce clásico no puede procesar volúmenes superiores a unos pocos gigabytes.",
+        "Porque Spark realiza procesamiento en memoria, logrando mucha mayor velocidad en cargas iterativas como machine learning.",
+        "Porque Spark garantiza transacciones ACID multi-entidad sobre bases de datos relacionales."
+      ],
+      "answer": 2,
+      "why_correct": "La Lectura Técnica indica que Apache Spark realiza procesamiento en memoria, lo que lo hace mucho más rápido que MapReduce clásico en cargas analíticas e iterativas como machine learning.",
+      "option_feedback": [
+        "Incorrecto: Spark trabaja sobre almacenamiento distribuido (como HDFS o la nube), no elimina los discos del clúster.",
+        "Incorrecto: MapReduce fue diseñado precisamente para procesar terabytes en grandes clústeres.",
+        "Correcto: el procesamiento en memoria es la ventaja clave citada frente a MapReduce clásico en cargas iterativas.",
+        "Incorrecto: Spark es un motor de procesamiento distribuido, no un RDBMS transaccional ACID."
+      ],
+      "key_clue": "algoritmos iterativos de machine learning sobre varios terabytes",
+      "source": "Corte_2/Lectura_BigData_NoSQL.md — Sección 5.1 Ecosistema tecnológico"
+    },
+    {
+      "id": 16,
+      "group": 0,
+      "topic": "Modelado NoSQL orientado al patrón de acceso",
+      "q": "Un ingeniero acostumbrado al modelo relacional comienza diseñando entidades normalizadas en tercera forma normal antes de revisar qué consultas hará la aplicación NoSQL. ¿Qué principio fundamental de modelado NoSQL está pasando por alto?",
+      "options": [
+        "Que las bases NoSQL prohíben almacenar atributos repetidos aunque mejoren la velocidad de lectura.",
+        "Que el esquema debe congelarse en el primer despliegue porque las colecciones no admiten cambios.",
+        "Que el modelado NoSQL invierte el enfoque relacional y debe diseñarse primero según el patrón de acceso y las consultas requeridas.",
+        "Que en NoSQL toda colección debe tener exactamente una clave foránea hacia una tabla maestra."
+      ],
+      "answer": 2,
+      "why_correct": "El modelado NoSQL parte de las consultas de la aplicación ('diseñar para el patrón de acceso') en lugar de priorizar la normalización pura de la estructura de datos.",
+      "option_feedback": [
+        "Incorrecto: la desnormalización deliberada es una técnica válida y frecuente en NoSQL.",
+        "Incorrecto: una de las características centrales de NoSQL es precisamente su esquema flexible o dinámico.",
+        "Correcto: tanto la Guía como la Lectura (citando a Kleppmann, 2017) resaltan el diseño orientado al patrón de acceso.",
+        "Incorrecto: NoSQL no impone llaves foráneas obligatorias entre colecciones."
+      ],
+      "key_clue": "normalizadas en tercera forma normal antes de revisar qué consultas hará la aplicación",
+      "source": "Corte_2/Lectura_BigData_NoSQL.md — Sección 4.1 Principios de modelado"
+    },
+    {
+      "id": 17,
+      "group": 0,
+      "topic": "Incrustación (embedding) vs. Referencia",
+      "q": "En una base documental se incrusta el objeto completo del perfil de cliente dentro de cada uno de sus 500 pedidos históricos para leer cada pedido en una sola consulta. Si el cliente cambia frecuentemente su nombre y dirección, ¿qué consecuencia directa introduce este diseño?",
+      "options": [
+        "Impide crear índices secundarios sobre campos ubicados dentro de documentos anidados.",
+        "Las lecturas de un pedido individual requerirán dos consultas secuenciales adicionales.",
+        "Introduce redundancia y obliga a sincronizar actualizaciones en múltiples documentos, con riesgo de inconsistencias.",
+        "Obliga a convertir la colección completa a un modelo columnar para poder actualizarla."
+      ],
+      "answer": 2,
+      "why_correct": "La incrustación acelera las lecturas al traer todo en una operación, pero introduce redundancia y encarece las actualizaciones cuando el dato repetido cambia con frecuencia en muchos documentos.",
+      "option_feedback": [
+        "Incorrecto: los motores documentales como MongoDB sí permiten índices sobre campos anidados.",
+        "Incorrecto: requerir una segunda consulta es el trade-off de usar referencias, no de incrustar.",
+        "Correcto: la Lectura advierte que incrustar datos repetidos complica las actualizaciones y puede generar inconsistencias si no se sincronizan.",
+        "Incorrecto: basta con evaluar usar referencias en lugar de incrustación dentro del mismo motor documental."
+      ],
+      "key_clue": "incrusta el perfil completo en 500 pedidos y el cliente cambia frecuentemente sus datos",
+      "source": "Corte_2/Lectura_BigData_NoSQL.md — Sección 4.1 Principios de modelado"
+    },
+    {
+      "id": 18,
+      "group": 0,
+      "topic": "Clave de partición y hot partition",
+      "q": "Una empresa despliega un clúster de 12 nodos en Cassandra/DynamoDB para recibir eventos masivos, pero elige como clave de partición la fecha del día ('2026-12-01'). Todas las escrituras del día terminan sobrecargando una sola máquina. ¿Qué antipatrón se produjo?",
+      "options": [
+        "Adyacencia libre de índice, que concentra las aristas en el nodo coordinador.",
+        "Partición de red asimétrica, que fuerza al clúster a pasar automáticamente de modo AP a modo CP.",
+        "Compactación mayor continua, que bloquea la creación de nuevas tablas en memoria.",
+        "Nodo caliente (hot partition), donde una clave de partición mal elegida concentra el tráfico y anula la escalabilidad horizontal."
+      ],
+      "answer": 3,
+      "why_correct": "Cuando la clave de partición concentra casi todo el tráfico en un solo valor (como el día actual), las operaciones caen en un único nodo creando una 'hot partition' que destruye la escalabilidad horizontal.",
+      "option_feedback": [
+        "Incorrecto: la adyacencia libre de índice es una técnica de almacenamiento interno en bases de grafos.",
+        "Incorrecto: el problema aquí es de distribución de claves, no de fallo en la red.",
+        "Incorrecto: las compactaciones son procesos internos de LSM-Trees, no el origen de la concentración de tráfico por fecha.",
+        "Correcto: la Lectura advierte explícitamente que una clave de partición mal diseñada genera un nodo caliente (hot partition) y anula la escalabilidad."
+      ],
+      "key_clue": "clave de partición la fecha del día sobrecargando una sola máquina",
+      "source": "Corte_2/Lectura_BigData_NoSQL.md — Sección 4.1 y Puntos clave"
+    },
+    {
+      "id": 19,
+      "group": 0,
+      "topic": "Limitaciones y desafíos de NoSQL",
+      "q": "Una organización adopta simultáneamente MongoDB, Neo4j y Cassandra para distintos microservicios y nota que sus equipos tardan meses en capacitarse y que resulta costoso portar consultas entre motores. ¿Qué limitación estructural de NoSQL explica este fenómeno?",
+      "options": [
+        "La imposibilidad de ejecutar motores NoSQL dentro de contenedores Docker o entornos en la nube.",
+        "La obligación de reescribir el código del kernel del sistema operativo para cada familia NoSQL.",
+        "La carencia total de índices en todos los motores NoSQL modernos.",
+        "La ausencia de un lenguaje estándar equivalente a SQL, ya que cada motor impone su propia interfaz y sintaxis."
+      ],
+      "answer": 3,
+      "why_correct": "Una limitación clave de NoSQL es la ausencia de un lenguaje estándar único: cada motor tiene su propia interfaz (agregaciones de MongoDB, Cypher en Neo4j, CQL en Cassandra), elevando la curva de aprendizaje y reduciendo portabilidad.",
+      "option_feedback": [
+        "Incorrecto: todos los motores NoSQL del curso se despliegan precisamente en Docker.",
+        "Incorrecto: los motores NoSQL operan como servicios estándar de espacio de usuario.",
+        "Incorrecto: motores como MongoDB o Cassandra sí soportan estructuras de indexación según su modelo.",
+        "Correcto: la Lectura identifica la falta de lenguaje estándar como causa directa de mayor curva de aprendizaje y menor portabilidad."
+      ],
+      "key_clue": "tardan meses en capacitarse y resulta costoso portar consultas entre motores",
+      "source": "Corte_2/Lectura_BigData_NoSQL.md — Sección 4.2 Limitaciones y desafíos de NoSQL"
+    },
+    {
+      "id": 20,
+      "group": 0,
+      "topic": "Tendencias: Multimodelo vs. NewSQL",
+      "q": "Una fintech necesita escalar horizontalmente sus transacciones financieras entre múltiples nodos sin renunciar a SQL estándar ni a garantías ACID estrictas. ¿Qué tendencia actual descrita en la lectura apunta específicamente a resolver esta necesidad?",
+      "options": [
+        "Sistemas NewSQL, que combinan escala horizontal, SQL tradicional y ACID por consenso.",
+        "Bases de datos de grafos puras configuradas para priorizar disponibilidad (modo AP).",
+        "Bases de datos clave-valor en memoria con consistencia eventual y esquema dinámico.",
+        "Arquitecturas basadas únicamente en almacenamiento HDFS y MapReduce por lotes."
+      ],
+      "answer": 0,
+      "why_correct": "NewSQL busca combinar escalabilidad horizontal distribuida con transacciones ACID y SQL tradicional apoyándose en protocolos de consenso distribuido entre nodos.",
+      "option_feedback": [
+        "Correcto: la Lectura define NewSQL exactamente como la convergencia de escalabilidad horizontal distribuida, SQL tradicional y ACID mediante consenso.",
+        "Incorrecto: las bases de grafos en modo AP no ofrecen SQL tradicional ni ACID estricto distribuido.",
+        "Incorrecto: esas bases priorizan baja latencia y consistencia eventual, no SQL con ACID financiero.",
+        "Incorrecto: HDFS y MapReduce están orientados a procesamiento analítico por lotes, no a transacciones financieras."
+      ],
+      "key_clue": "escalar horizontalmente sin renunciar a SQL estándar ni a garantías ACID estrictas",
+      "source": "Corte_2/Lectura_BigData_NoSQL.md — Sección 5.4 Tendencias actuales"
+    },
+    {
+      "id": 21,
+      "group": 1,
+      "topic": "Bigtable: Orden lexicográfico y claves de fila",
+      "q": "En la tabla Webtable de Bigtable, la URL 'maps.google.com/index.html' se almacena bajo la clave de fila 'com.google.maps/index.html'. ¿Cuál es el beneficio técnico principal de invertir el nombre del host?",
+      "options": [
+        "Permitir que Bigtable ejecute transacciones ACID simultáneas sobre todas las páginas de un mismo sitio.",
+        "Mantener contiguas todas las páginas de un mismo dominio en orden lexicográfico, mejorando la localidad de escaneos y la compresión.",
+        "Evitar colisiones de hash entre subdominios que superen el límite de 64 KB por fila.",
+        "Garantizar que cada dominio se asigne a una familia de columnas independiente dentro de Chubby."
+      ],
+      "answer": 1,
+      "why_correct": "Bigtable ordena las filas lexicográficamente y las particiona en tablets; invertir el hostname agrupa juntas todas las páginas del mismo dominio, haciendo muy eficientes los análisis por host y logrando alta compresión.",
+      "option_feedback": [
+        "Incorrecto: Bigtable no soporta transacciones generales entre múltiples filas, incluso si son contiguas.",
+        "Correcto: el paper destaca que invertir el hostname aprovecha el orden lexicográfico para localidad por dominio y mejor ratio de compresión.",
+        "Incorrecto: Bigtable ordena lexicográficamente (no por hash) y el límite de 64 KB aplica a la longitud de la clave, no a colisiones.",
+        "Incorrecto: los dominios son claves de fila, no familias de columnas en Chubby."
+      ],
+      "key_clue": "invertir el hostname 'com.google.maps/index.html' en Webtable",
+      "source": "Corte_2/Paper_Bigtable.md — Sección 2.1 Filas (Rows)"
+    },
+    {
+      "id": 22,
+      "group": 1,
+      "topic": "Bigtable: Familias de columnas vs. Qualifiers",
+      "q": "Un ingeniero diseña una tabla en Bigtable y propone crear una nueva familia de columnas por cada sitio web que enlaza a una página (millones de familias dinámicas). ¿Por qué este diseño viola las reglas de Bigtable?",
+      "options": [
+        "Porque las familias de columnas no pueden almacenar cadenas imprimibles sino únicamente enteros de 64 bits.",
+        "Porque Bigtable solo admite una única familia de columnas por tabla y hasta 100 qualifiers en total.",
+        "Porque las familias de columnas deben ser pocas y estables (unidad de compresión, ACL y contabilidad); los sitios dinámicos deben ir como qualifiers dentro de una familia.",
+        "Porque los qualifiers requieren crearse previamente en Chubby, mientras que las familias se crean al vuelo."
+      ],
+      "answer": 2,
+      "why_correct": "En Bigtable las familias de columnas deben crearse antes de almacenar datos, ser pocas (cientos como máximo) y cambiar raramente porque son la unidad de compresión, ACL y contabilidad; en cambio, los qualifiers pueden ser ilimitados (ej. anchor:cnnsi.com).",
+      "option_feedback": [
+        "Incorrecto: los nombres de familia son cadenas imprimibles; los enteros de 64 bits corresponden a los timestamps.",
+        "Incorrecto: una tabla puede tener cientos de familias y un número ilimitado de qualifiers por familia.",
+        "Correcto: en Webtable se crea una sola familia 'anchor' y cada sitio referente es un qualifier distinto.",
+        "Incorrecto: es exactamente al revés: las familias se definen en el esquema (Chubby) y los qualifiers se añaden dinámicamente."
+      ],
+      "key_clue": "crear millones de familias de columnas dinámicas por cada sitio referente",
+      "source": "Corte_2/Paper_Bigtable.md — Sección 2.2 Familias de columnas"
+    },
+    {
+      "id": 23,
+      "group": 1,
+      "topic": "Bigtable: Timestamps y recolección de basura",
+      "q": "En Bigtable, una celda almacena múltiples versiones de una página HTML indexadas por timestamp de 64 bits. ¿Cómo se ordenan esas versiones y cómo controla la tabla el crecimiento histórico?",
+      "options": [
+        "Se ordenan de forma creciente y el cliente debe borrar manualmente las versiones antiguas mediante jobs de MapReduce.",
+        "Se almacenan únicamente en la memtable en orden aleatorio y se descartan al ocurrir una minor compaction.",
+        "Se sobrescribe siempre la versión anterior salvo que la aplicación active transacciones multi-fila.",
+        "Se almacenan en orden decreciente de timestamp para leer primero las más recientes, con GC automático por familia (últimas n versiones o antigüedad máxima)."
+      ],
+      "answer": 3,
+      "why_correct": "Bigtable ordena las versiones en orden decreciente de timestamp para devolver primero las más recientes y ofrece recolección de basura automática por familia de columnas (conservar últimas n versiones o las de los últimos días).",
+      "option_feedback": [
+        "Incorrecto: el orden es decreciente (no creciente) y la recolección de basura es automática por configuración de familia.",
+        "Incorrecto: las versiones se persisten en SSTables y sobreviven a las minor compactions según las políticas de GC.",
+        "Incorrecto: Bigtable preserva múltiples versiones de una celda de forma nativa sin requerir transacciones multi-fila.",
+        "Correcto: coincide con el diseño de timestamps de 64 bits y las dos políticas de GC por familia."
+      ],
+      "key_clue": "múltiples versiones de una celda por timestamp de 64 bits",
+      "source": "Corte_2/Paper_Bigtable.md — Sección 2.3 Marcas de tiempo (Timestamps)"
+    },
+    {
+      "id": 24,
+      "group": 1,
+      "topic": "Bigtable: Alcance de la atomicidad",
+      "q": "Un desarrollador necesita ejecutar una operación atómica read-modify-write sobre dos cuentas bancarias almacenadas en filas distintas de Bigtable. ¿Qué ofrece realmente la API de Bigtable frente a este requerimiento?",
+      "options": [
+        "No ofrece atomicidad ni siquiera dentro de una misma fila, delegando toda sincronización a Chubby.",
+        "Permite transacciones multi-fila únicamente cuando se invocan desde scripts Sawzall en el servidor.",
+        "Soporta transacciones ACID generales entre múltiples filas siempre que pertenezcan al mismo tablet.",
+        "Solo garantiza atomicidad y transacciones read-modify-write sobre una única clave de fila; no soporta transacciones generales multi-fila."
+      ],
+      "answer": 3,
+      "why_correct": "Bigtable garantiza lecturas/escrituras atómicas y secuencias read-modify-write únicamente sobre una misma clave de fila (single-row transactions); no implementa transacciones generales multi-fila.",
+      "option_feedback": [
+        "Incorrecto: toda lectura o escritura sobre una sola clave de fila sí es estrictamente atómica.",
+        "Incorrecto: los scripts Sawzall en esta versión solo transforman, filtran o resumen y ni siquiera escriben de vuelta a Bigtable.",
+        "Incorrecto: incluso si dos filas residen en el mismo tablet, Bigtable no soporta transacciones generales entre múltiples filas.",
+        "Correcto: el paper recalca que solo existen single-row transactions (aunque exista interfaz de batching en cliente)."
+      ],
+      "key_clue": "operación atómica read-modify-write sobre dos filas distintas en Bigtable",
+      "source": "Corte_2/Paper_Bigtable.md — Secciones 2.1, 3 y Puntos clave"
+    },
+    {
+      "id": 25,
+      "group": 1,
+      "topic": "Bigtable: Jerarquía de localización de tablets",
+      "q": "En la jerarquía de localización de 3 niveles de Bigtable (Chubby → root tablet → tablets METADATA → tablets de usuario), ¿por qué el root tablet tiene la invariante estricta de no dividirse nunca?",
+      "options": [
+        "Porque el root tablet reside físicamente dentro del servidor Master y no en un tablet server.",
+        "Porque dividirlo obligaría a detener todas las lecturas de clientes hasta reiniciar GFS.",
+        "Porque garantizar que nunca se divida asegura que la jerarquía de localización jamás supere los 3 niveles.",
+        "Porque el root tablet almacena el código binario de todos los tablet servers activos del clúster."
+      ],
+      "answer": 2,
+      "why_correct": "El root tablet es el primer tablet de la tabla METADATA y apunta a los demás tablets METADATA; impedir que se divida garantiza que la jerarquía análoga a un árbol B+ nunca exceda 3 niveles.",
+      "option_feedback": [
+        "Incorrecto: el root tablet es servido por un tablet server, no por el Master.",
+        "Incorrecto: los splits en Bigtable no detienen GFS ni las lecturas; la restricción existe por la profundidad de la jerarquía.",
+        "Correcto: es una invariante explícita del diseño para acotar la profundidad de localización a 3 niveles.",
+        "Incorrecto: el root tablet solo almacena las ubicaciones de los demás tablets METADATA, no binarios."
+      ],
+      "key_clue": "invariante de que el root tablet nunca se divide",
+      "source": "Corte_2/Paper_Bigtable.md — Sección 5.1 Localización de tablets"
+    },
+    {
+      "id": 26,
+      "group": 1,
+      "topic": "Bigtable: Fallo del Master vs. fallo de Chubby",
+      "q": "Compara dos incidentes en un clúster Bigtable en producción: (A) el proceso Master se cae y tarda 20 segundos en reiniciarse; (B) el servicio Chubby queda indisponible por un periodo prolongado. ¿Cuál es el impacto real de cada fallo?",
+      "options": [
+        "En ambos incidentes todos los tablet servers pierden inmediatamente sus memtables y abortan las lecturas.",
+        "En A se pierden los metadatos de esquema permanentemente; en B solo se detienen las compactaciones en segundo plano.",
+        "En A los clientes siguen leyendo y escribiendo y las asignaciones de tablets no cambian; en B Bigtable queda indisponible.",
+        "En A Bigtable se detiene por completo porque todo el tráfico de clientes pasa por el Master; en B el clúster sigue operando normalmente."
+      ],
+      "answer": 2,
+      "why_correct": "El tráfico de datos no pasa por el Master y sus fallos no alteran las asignaciones actuales de tablets; en cambio, Chubby es una dependencia crítica (locks, root tablet, esquemas, ACLs) y su indisponibilidad prolongada deja a Bigtable indisponible.",
+      "option_feedback": [
+        "Incorrecto: el fallo del Master no provoca la caída de los tablet servers ni pérdida de memtables.",
+        "Incorrecto: los esquemas viven en Chubby, no solo en la memoria del Master.",
+        "Correcto: refleja exactamente la asimetría entre un fallo del Master y una caída prolongada de Chubby.",
+        "Incorrecto: los clientes se comunican directamente con los tablet servers, no a través del Master."
+      ],
+      "key_clue": "caída temporal del Master vs. indisponibilidad prolongada de Chubby",
+      "source": "Corte_2/Paper_Bigtable.md — Secciones 4, 5 y 5.2"
+    },
+    {
+      "id": 27,
+      "group": 1,
+      "topic": "Bigtable: Membresía y prevención de split-brain",
+      "q": "Un tablet server de Bigtable queda aislado por una partición de red y deja de responder a los pings del Master. ¿Cómo impide el Master que ese servidor vuelva a atender solicitudes para sus tablets antes de reasignarlos?",
+      "options": [
+        "Envía un paquete UDP de apagado directo al kernel del tablet server para reiniciar la máquina.",
+        "Reescribe los archivos SSTable en GFS cambiando su contraseña de cifrado para bloquear al servidor aislado.",
+        "Espera 24 horas hasta que expiren todas las cachés de localización en los clientes.",
+        "Adquiere el lock exclusivo del archivo de ese servidor en el directorio servers de Chubby y elimina dicho archivo, forzando al server a suicidarse."
+      ],
+      "answer": 3,
+      "why_correct": "Si el Master logra adquirir el lock exclusivo del archivo del server en Chubby (lo que confirma que Chubby vive y el server perdió su lock o murió), elimina ese archivo para que el server nunca vuelva a servir y mueve sus tablets a unassigned.",
+      "option_feedback": [
+        "Incorrecto: el Master no depende de comandos UDP al kernel; coordina la membresía exclusivamente vía Chubby.",
+        "Incorrecto: GFS no usa contraseñas por tablet server para aislar nodos fallidos.",
+        "Incorrecto: la reasignación es rápida y controlada por Chubby, no espera 24 horas.",
+        "Correcto: es el protocolo exacto basado en locks exclusivos de Chubby descrito en la sección 5.2."
+      ],
+      "key_clue": "tablet server aislado y cómo el Master impide que vuelva a servir tablets",
+      "source": "Corte_2/Paper_Bigtable.md — Sección 5.2 Asignación de tablets y manejo de fallos"
+    },
+    {
+      "id": 28,
+      "group": 1,
+      "topic": "Bigtable: Minor, Merging y Major Compaction",
+      "q": "Por motivos regulatorios, una tabla de Bigtable debe garantizar que los datos borrados y sus marcas de borrado (deletion entries) desaparezcan definitivamente del disco para reclamar espacio. ¿Qué tipo de compactación cumple esta función?",
+      "options": [
+        "Major compaction, porque reescribe todas las SSTables del tablet en una sola SSTable eliminando todas las marcas y datos borrados.",
+        "Group commit compaction, porque purga el commit log apenas se escriben las mutaciones.",
+        "Merging compaction, porque fusiona algunas SSTables con la memtable descartando siempre todas las marcas de borrado.",
+        "Minor compaction, porque congela la memtable y la vuelca como una nueva SSTable en GFS."
+      ],
+      "answer": 0,
+      "why_correct": "Solo una Major compaction reescribe la totalidad de las SSTables de un tablet en una única SSTable, eliminando definitivamente todas las deletion entries y los datos borrados; las merging compactions pueden conservar marcas de borrado.",
+      "option_feedback": [
+        "Correcto: la major compaction es la única que garantiza reclamar almacenamiento y eliminar oportunamente datos borrados.",
+        "Incorrecto: group commit es una optimización de escritura al commit log, no una compactación de SSTables.",
+        "Incorrecto: la merging compaction fusiona solo un subconjunto de SSTables y puede conservar marcas de borrado.",
+        "Incorrecto: la minor compaction solo vuelca la memtable a una nueva SSTable para liberar RAM y acotar el commit log."
+      ],
+      "key_clue": "eliminar definitivamente marcas de borrado y datos borrados del disco",
+      "source": "Corte_2/Paper_Bigtable.md — Sección 5.4 Compactaciones"
+    },
+    {
+      "id": 29,
+      "group": 1,
+      "topic": "Bigtable: Caché de dos niveles y Bloom filters",
+      "q": "Un servicio sobre Bigtable realiza millones de consultas buscando claves de fila que en un 90% de los casos NO existen en la tabla, generando excesivos accesos a disco en GFS. ¿Qué refinamiento de Bigtable reduce drásticamente este costo?",
+      "options": [
+        "Habilitar Bloom filters en el locality group para descartar en memoria si una SSTable puede contener el par fila/columna.",
+        "Desactivar el Scan Cache y el Block Cache para evitar contaminar la memoria con consultas repetidas.",
+        "Dividir el commit log en un archivo separado por cada tablet servido por la máquina.",
+        "Aumentar el tamaño de bloque SSTable de 64 KB a 1 MB para leer más datos en cada disk seek."
+      ],
+      "answer": 0,
+      "why_correct": "Los Bloom filters configurables por locality group permiten consultar en memoria si una SSTable podría contener un par fila/columna, evitando accesos a disco especialmente para búsquedas de datos inexistentes.",
+      "option_feedback": [
+        "Correcto: el paper destaca explícitamente los Bloom filters para reducir lecturas a disco en búsquedas de filas/columnas inexistentes.",
+        "Incorrecto: desactivar cachés no resuelve la búsqueda infructuosa en múltiples SSTables.",
+        "Incorrecto: Bigtable usa un commit log único por tablet server para mejorar throughput en GFS, no para acelerar lecturas.",
+        "Incorrecto: bloques más grandes empeoran la transferencia de red y disco en lecturas aleatorias pequeñas."
+      ],
+      "key_clue": "90% de las claves consultadas NO existen en la tabla",
+      "source": "Corte_2/Paper_Bigtable.md — Sección 6 Refinamientos clave"
+    },
+    {
+      "id": 30,
+      "group": 1,
+      "topic": "Bigtable: Benchmarks y tamaño de bloque SSTable",
+      "q": "En los benchmarks de Bigtable con valores aleatorios de 1 KB desde disco, `random reads` presenta el peor escalado (~100x en 500 servidores). ¿Cuál es la causa raíz y qué ajuste aplicó Google en producción?",
+      "options": [
+        "Las lecturas aleatorias deben recorrer el commit log completo; en producción se aumenta la frecuencia de minor compactions.",
+        "La contención en el Master; en producción se desplegaron 50 Masters en paralelo.",
+        "La compresión Bentley-McIlroy en dos pasadas bloquea la CPU; en producción se desactiva en todas las tablas.",
+        "Cada lectura de 1 KB transfiere un bloque completo de 64 KB desde GFS saturando la red; en producción se reduce el tamaño de bloque a 8 KB."
+      ],
+      "answer": 3,
+      "why_correct": "Con bloques SSTable de 64 KB por defecto, cada lectura aleatoria de 1 KB obliga a transferir 64 KB desde GFS (~75 MB/s), saturando enlaces de 1 Gbps; para cargas de lectura aleatoria pequeña en producción se reduce el bloque a 8 KB.",
+      "option_feedback": [
+        "Incorrecto: las lecturas consultan la memtable y las SSTables, no recorren el commit log.",
+        "Incorrecto: el Master no interviene en la ruta de lectura de datos y Bigtable tiene un único Master activo.",
+        "Incorrecto: los benchmarks usaron valores incompresibles; el cuello de botella fue el tráfico de red por bloques de 64 KB.",
+        "Correcto: coincide con el diagnóstico y la mitigación reportados en la sección 7.1 del paper."
+      ],
+      "key_clue": "random reads de 1 KB desde disco con peor escalado en 500 servidores",
+      "source": "Corte_2/Paper_Bigtable.md — Sección 7.1 Benchmarks"
+    },
+    {
+      "id": 31,
+      "group": 1,
+      "topic": "MapReduce: Interfaz funcional de Reduce",
+      "q": "En la biblioteca MapReduce de Google, la función `Reduce` recibe una clave intermedia y un iterador sobre los valores asociados en lugar de un arreglo completo en memoria. ¿Por qué se tomó esta decisión de diseño?",
+      "options": [
+        "Para poder procesar listas de valores asociados a una misma clave que sean demasiado grandes para caber en la memoria RAM del worker.",
+        "Para obligar a que cada tarea `Reduce` produzca exactamente un valor de salida por cada valor de entrada.",
+        "Para permitir que `Reduce` modifique directamente los archivos originales de entrada en GFS.",
+        "Para evitar que los workers `Reduce` tengan que ordenar las claves intermedias antes de procesarlas."
+      ],
+      "answer": 0,
+      "why_correct": "Pasar un iterador en lugar de una lista completa en memoria permite a `Reduce` manejar claves muy frecuentes cuyos valores intermedios exceden la RAM disponible en el worker.",
+      "option_feedback": [
+        "Correcto: el paper indica explícitamente que el iterador permite manejar listas demasiado grandes para caber en memoria.",
+        "Incorrecto: `Reduce` suele fusionar múltiples valores para emitir típicamente 0 o 1 valor de salida.",
+        "Incorrecto: `Reduce` lee salidas intermedias de los map workers y escribe archivos finales nuevos en GFS.",
+        "Incorrecto: los reducers sí ordenan los pares por clave intermedia (con external sort si es necesario) antes de invocar `Reduce`."
+      ],
+      "key_clue": "Reduce recibe un iterador en lugar de un arreglo completo en memoria",
+      "source": "Corte_2/Paper_MapReduce.md — Sección 1.1 Abstracción funcional y tipos"
+    },
+    {
+      "id": 32,
+      "group": 1,
+      "topic": "MapReduce: Flujo de ejecución y shuffle",
+      "q": "Durante la ejecución de un job MapReduce, ¿dónde se almacenan las $R$ regiones intermedias generadas por un worker `map` y cómo las obtiene el worker `reduce` correspondiente?",
+      "options": [
+        "Se escriben replicadas 3 veces en GFS y el reducer las lee desde su disco local sin tráfico de red.",
+        "Se escriben en el disco local del worker `map`, el Master reenvía sus ubicaciones y el reducer las lee remotamente vía RPC antes de ordenarlas por clave.",
+        "Permanecen exclusivamente en la memoria RAM del worker `map` hasta que terminan todos los reducers.",
+        "Se envían directamente al Master, quien las ordena globalmente y las reenvía en bloque a cada reducer."
+      ],
+      "answer": 1,
+      "why_correct": "Cada map worker escribe sus $R$ particiones intermedias en su disco local y reporta las ubicaciones al Master; los reducers las leen remotamente vía RPC y ordenan los datos por clave intermedia (usando external sort si no caben en RAM).",
+      "option_feedback": [
+        "Incorrecto: las salidas intermedias NO se replican en GFS; se escriben localmente para ahorrar ancho de banda de red.",
+        "Correcto: describe con precisión los pasos 4 y 5 del flujo de ejecución de MapReduce.",
+        "Incorrecto: el buffer en memoria se vuelca periódicamente al disco local del map worker.",
+        "Incorrecto: el Master solo intercambia metadatos de ubicación, nunca el volumen de datos intermedios."
+      ],
+      "key_clue": "dónde se guardan las R regiones intermedias y cómo las lee el reducer",
+      "source": "Corte_2/Paper_MapReduce.md — Sección 2.2 Flujo de ejecución"
+    },
+    {
+      "id": 33,
+      "group": 1,
+      "topic": "MapReduce: Asimetría en fallos de workers",
+      "q": "Un worker de MapReduce que ya había completado 4 tareas `map` y 2 tareas `reduce` sufre un fallo de hardware y deja de responder a los pings del Master. ¿Qué tareas completadas en ese worker deben re-ejecutarse?",
+      "options": [
+        "Ninguna, porque todas las tareas ya figuraban en estado completed en las tablas del Master.",
+        "Solo las 4 tareas `map` completadas, porque su salida vivía en el disco local inaccesible; las 2 `reduce` completadas ya están en GFS.",
+        "Tanto las 4 tareas `map` como las 2 tareas `reduce`, para garantizar consistencia secuencial.",
+        "Solo las 2 tareas `reduce` completadas, porque su salida debe volver a ordenarse en el disco local."
+      ],
+      "answer": 1,
+      "why_correct": "Existe una asimetría fundamental: las salidas de `map` residen en el disco local del worker caído y se vuelven inaccesibles (por lo que se reinician a idle), mientras que las salidas de `reduce` ya fueron confirmadas en el sistema global GFS.",
+      "option_feedback": [
+        "Incorrecto: aunque las tareas map estuvieran completadas, su salida intermedia en disco local se perdió con el worker.",
+        "Correcto: es la asimetría clásica de recuperación ante fallos de workers en MapReduce.",
+        "Incorrecto: re-ejecutar reduces completados es innecesario porque sus archivos finales ya viven replicados en GFS.",
+        "Incorrecto: invierte exactamente dónde viven las salidas de map y de reduce."
+      ],
+      "key_clue": "worker caído que ya había completado 4 map y 2 reduce",
+      "source": "Corte_2/Paper_MapReduce.md — Sección 3.1 Tolerancia a fallos"
+    },
+    {
+      "id": 34,
+      "group": 1,
+      "topic": "MapReduce: Semántica ante fallos y determinismo",
+      "q": "En MapReduce, cuando las funciones `Map` y `Reduce` son deterministas, la salida distribuida coincide exactamente con una ejecución secuencial sin fallos. ¿Qué ocurre si el usuario escribe un operador `Map` no determinista?",
+      "options": [
+        "El Master detecta el no determinismo en tiempo de compilación y aborta el job automáticamente.",
+        "El renombrado atómico en GFS convierte automáticamente cualquier función no determinista en determinista.",
+        "Las tareas backup se deshabilitan de forma obligatoria para impedir que haya dos copias en vuelo.",
+        "La semántica se debilita: un reducer R1 puede leer la salida de una ejecución del map M y otro reducer R2 la de una re-ejecución distinta del mismo map M."
+      ],
+      "answer": 3,
+      "why_correct": "Con operadores no deterministas la semántica es más débil: la salida de un reduce R1 equivale a alguna ejecución secuencial, pero otro reduce R2 puede haber leído datos producidos por una ejecución diferente de un mismo map M.",
+      "option_feedback": [
+        "Incorrecto: la biblioteca no puede detectar ni prohibir en compilación funciones no deterministas.",
+        "Incorrecto: el atomic rename garantiza commits atómicos por archivo, pero no hace determinista una función aleatoria.",
+        "Incorrecto: incluso sin backup tasks, un fallo de worker provoca re-ejecuciones con resultados potencialmente distintos.",
+        "Correcto: es exactamente la advertencia de la sección 3.1 sobre semántica con operadores no deterministas."
+      ],
+      "key_clue": "operador Map no determinista en presencia de fallos o re-ejecuciones",
+      "source": "Corte_2/Paper_MapReduce.md — Sección 3.1 y Puntos clave"
+    },
+    {
+      "id": 35,
+      "group": 1,
+      "topic": "MapReduce: Optimización de localidad con GFS",
+      "q": "Dado que el ancho de banda de red es un recurso escaso en clústeres commodity, ¿cómo aprovecha el Master de MapReduce la información de GFS al programar las tareas `map`?",
+      "options": [
+        "Consulta en GFS las ubicaciones de las réplicas de cada bloque de entrada y programa la tarea `map` en una máquina con réplica local o en el mismo switch.",
+        "Reduce el tamaño de los bloques de GFS a 1 KB para que quepan en paquetes Ethernet individuales.",
+        "Copia primero todos los bloques de 64 MB al servidor Master para distribuirlos en multicast.",
+        "Asigna siempre las tareas `map` únicamente a los workers que tienen menos tareas `reduce` en cola sin consultar GFS."
+      ],
+      "answer": 0,
+      "why_correct": "El Master consulta en GFS dónde residen las réplicas (bloques de 64 MB, normalmente 3 copias) y programa cada tarea `map` en una máquina que ya tiene una copia local, o en su defecto en una máquina del mismo switch de red.",
+      "option_feedback": [
+        "Correcto: la optimización de localidad permite leer la mayoría de la entrada localmente sin consumir red.",
+        "Incorrecto: los bloques de GFS son de 64 MB y MapReduce ajusta sus splits a 16–64 MB para alinearse con ellos.",
+        "Incorrecto: centralizar los datos en el Master saturaría su red y destruiría la escalabilidad.",
+        "Incorrecto: ignorar la ubicación de réplicas en GFS desperdiciaría el ancho de banda de red."
+      ],
+      "key_clue": "aprovechar la información de GFS al programar tareas map",
+      "source": "Corte_2/Paper_MapReduce.md — Sección 3.2 Optimización de localidad"
+    },
+    {
+      "id": 36,
+      "group": 1,
+      "topic": "MapReduce: Granularidad de M y R",
+      "q": "Un ingeniero propone fijar $R = 500{,}000$ tareas `reduce` en un clúster de 2,000 workers para maximizar el paralelismo. ¿Qué dos limitaciones prácticas del diseño de MapReduce desaconsejan un valor de $R$ arbitrariamente grande?",
+      "options": [
+        "Los reducers no pueden leer de más de un map worker y los splits de entrada se volverían mayores a 10 GB.",
+        "GFS impide tener más de 100 archivos por directorio y cada reduce requiere un servidor Master dedicado.",
+        "Cada reduce genera un archivo de salida independiente en GFS y el Master debe mantener $O(M \\times R)$ estado en memoria.",
+        "El protocolo RPC falla si $R$ supera el número de núcleos físicos del Master."
+      ],
+      "answer": 2,
+      "why_correct": "En MapReduce, el Master toma $O(M + R)$ decisiones y guarda $O(M \\times R)$ estado en memoria (~1 byte por par map/reduce), además de que la salida queda repartida en $R$ archivos finales; por eso $R$ suele elegirse como un pequeño múltiplo del número de workers.",
+      "option_feedback": [
+        "Incorrecto: cada reducer lee de todos los map workers y el tamaño de split depende de M, no de R.",
+        "Incorrecto: solo hay un Master por job y GFS soporta muchos más de 100 archivos.",
+        "Correcto: coincide exactamente con las restricciones prácticas de la sección 3.3 (en Google usaron M=200,000, R=5,000 para 2,000 workers).",
+        "Incorrecto: R suele ser un múltiplo del número de workers, no está limitado por los núcleos del Master."
+      ],
+      "key_clue": "por qué no elegir R arbitrariamente grande",
+      "source": "Corte_2/Paper_MapReduce.md — Sección 3.3 Granularidad de tareas"
+    },
+    {
+      "id": 37,
+      "group": 1,
+      "topic": "MapReduce: Stragglers y Backup Tasks",
+      "q": "En el benchmark Sort (1 TB) de MapReduce, al deshabilitar las `backup tasks`, el tiempo total pasó de 891 s a 1,283 s (+44%) porque al final quedaron 5 reducers muy lentos. ¿Cómo mitiga MapReduce este problema de `stragglers`?",
+      "options": [
+        "Migra en caliente la memoria RAM del worker lento hacia otro nodo a través de GFS.",
+        "Lanza ejecuciones backup de las tareas pendientes al final y toma la que termine primero.",
+        "Descarta los resultados de los 5 reducers lentos y emite un archivo parcial de salida.",
+        "Reemplaza la función `Reduce` por un `Combiner` local cuando la tarea supera 600 segundos."
+      ],
+      "answer": 1,
+      "why_correct": "Cerca del final de la operación, el Master programa ejecuciones backup de las tareas pendientes; la tarea se considera terminada apenas finaliza la copia primaria o la de respaldo, reduciendo drásticamente el impacto de los stragglers.",
+      "option_feedback": [
+        "Incorrecto: MapReduce no hace migración en caliente de RAM; re-ejecuta la tarea en otro worker.",
+        "Correcto: es el mecanismo exacto de Backup Tasks que redujo el tiempo de Sort en 44% con mínimo sobrecosto de recursos.",
+        "Incorrecto: MapReduce nunca descarta particiones completas de salida para acelerar un job.",
+        "Incorrecto: el Combiner corre en fase map y no sustituye a un reducer straggler."
+      ],
+      "key_clue": "deshabilitar backup tasks aumentó Sort en 44% por 5 reducers lentos",
+      "source": "Corte_2/Paper_MapReduce.md — Secciones 3.4 y 5.1"
+    },
+    {
+      "id": 38,
+      "group": 1,
+      "topic": "MapReduce: Función Combiner y su trampa",
+      "q": "Un desarrollador usa la misma función `Reduce` como `Combiner` en los map workers para calcular el promedio de latencia por URL (haciendo `sum(values)/count(values)` directamente). ¿Por qué este uso del `Combiner` produce resultados incorrectos?",
+      "options": [
+        "Porque exige una función conmutativa y asociativa; el promedio directo requiere cambiar los intermedios.",
+        "Porque los map workers no acceden a los valores intermedios antes de enviarlos por red.",
+        "Porque el `Combiner` escribe directo al archivo final en GFS saltándose la fase `Reduce`.",
+        "Porque el `Combiner` solo puede ejecutarse cuando $R = 1$ y no en jobs con múltiples reducers."
+      ],
+      "answer": 0,
+      "why_correct": "El Combiner realiza una fusión parcial local antes del envío por red y solo es válido directamente cuando la función de reducción es conmutativa y asociativa (como suma en WordCount); el promedio directo no cumple esa condición salvo que se emitan pares (suma, conteo).",
+      "option_feedback": [
+        "Correcto: el paper y sus puntos clave advierten expresamente que el Combiner requiere conmutatividad y asociatividad y no aplica directo a promedios.",
+        "Incorrecto: el Combiner se ejecuta precisamente en cada map worker sobre sus salidas intermedias locales.",
+        "Incorrecto: la diferencia con Reduce es justamente que el Combiner escribe a un archivo intermedio, no al archivo final.",
+        "Incorrecto: el Combiner funciona con cualquier valor de R."
+      ],
+      "key_clue": "usar promedio directo como Combiner en los map workers",
+      "source": "Corte_2/Paper_MapReduce.md — Sección 4 y Puntos clave"
+    },
+    {
+      "id": 39,
+      "group": 1,
+      "topic": "MapReduce: Skipping Bad Records",
+      "q": "Un job MapReduce sobre millones de documentos falla repetidamente con `SIGSEGV` al invocar una biblioteca externa sin código fuente sobre un registro corrupto específico. ¿Cómo maneja el modo opcional `Skipping Bad Records` esta situación?",
+      "options": [
+        "El job cambia automáticamente a ejecución local en `gdb` para reparar el puntero nulo.",
+        "El worker sustituye el registro corrupto por una cadena vacía en el archivo original de GFS.",
+        "Un signal handler envía un UDP 'last gasp' al Master; tras >1 fallo en ese registro, lo salta.",
+        "El Master desactiva el worker y reintenta el registro en otros nodos hasta que no falle."
+      ],
+      "answer": 2,
+      "why_correct": "En modo Skipping Bad Records, cada worker instala un signal handler para SIGSEGV/bus errors que envía un paquete UDP 'last gasp' al Master con el número de secuencia del registro; si falla más de una vez, el Master indica saltarlo en la siguiente re-ejecución.",
+      "option_feedback": [
+        "Incorrecto: la ejecución local con gdb es una herramienta manual de depuración, no una recuperación automática en clúster.",
+        "Incorrecto: MapReduce no muta los archivos de entrada en GFS.",
+        "Correcto: describe exactamente el mecanismo de signal handler + paquete UDP 'last gasp' de la sección 4.",
+        "Incorrecto: en un crash determinista, reintentar infinitamente en otros workers volvería a fallar siempre."
+      ],
+      "key_clue": "crash determinista con SIGSEGV en un registro corrupto y modo Skipping Bad Records",
+      "source": "Corte_2/Paper_MapReduce.md — Sección 4 Refinamientos del modelo"
+    },
+    {
+      "id": 40,
+      "group": 1,
+      "topic": "MapReduce: Contadores globales (Counters)",
+      "q": "En un job MapReduce con un contador personalizado de 'registros inválidos', una tarea `map` se ejecuta dos veces debido a una `backup task` y otra se re-ejecuta por fallo de un worker. ¿Cómo evita MapReduce el doble conteo en el total final?",
+      "options": [
+        "Los contadores solo se calculan al final releyendo todos los archivos de salida en GFS.",
+        "Los contadores viajan en pings al Master, quien deduplica re-ejecuciones y backup tasks.",
+        "Los workers bloquean un contador compartido en Chubby antes de incrementar cada unidad.",
+        "La biblioteca prohíbe incrementar contadores dentro de tareas marcadas como backup."
+      ],
+      "answer": 1,
+      "why_correct": "Los valores de contadores de cada worker se propagan periódicamente al Master en las respuestas de ping; el Master agrega los contadores de tareas exitosas eliminando los efectos de ejecuciones duplicadas (re-ejecuciones y backup tasks).",
+      "option_feedback": [
+        "Incorrecto: los contadores se actualizan en tiempo real durante la ejecución y se muestran en el servidor HTTP de estado del Master.",
+        "Correcto: es el mecanismo exacto descrito en el refinamiento Counters de la sección 4.",
+        "Incorrecto: MapReduce no utiliza locks en Chubby por cada incremento de contador.",
+        "Incorrecto: una backup task puede terminar primero que la primaria, por lo que sí mantiene sus propios contadores y el Master deduplica."
+      ],
+      "key_clue": "evitar doble conteo ante re-ejecuciones y backup tasks",
+      "source": "Corte_2/Paper_MapReduce.md — Sección 4 Refinamientos del modelo"
+    },
+    {
+      "id": 41,
+      "group": 2,
+      "topic": "MongoDB: Despliegue de Replica Set en Docker",
+      "q": "En el `docker-compose.yml` del Taller 6 se levantan `mongodb1`, `mongodb2` y `replica_set_init`. ¿Qué papel cumple `replica_set_init` y cómo se confirma en `mongosh` que el Replica Set `rs0` quedó operativo?",
+      "options": [
+        "Sirve como tercer nodo árbitro de votación continua; se confirma al ver el puerto `27019` abierto.",
+        "Espera 10 segundos y ejecuta `rs.initiate(...)` sobre `mongodb1:27017`; se confirma al ver el prompt `rs0 [direct: primary]...`.",
+        "Actúa como balanceador de carga HTTP permanente entre ambos nodos; se confirma ejecutando `INFO replication`.",
+        "Crea los volúmenes `./data1` y `./data2` e importa la colección `ordenes`; se confirma con `DESCRIBE CLUSTER`."
+      ],
+      "answer": 1,
+      "why_correct": "El servicio `replica_set_init` espera `sleep 10` y corre `mongosh mongodb://mongodb1:27017 --eval 'rs.initiate(...)'` con ambos miembros; luego, al ejecutar `docker exec -it mongodb1 mongosh`, el prompt `rs0 [direct: primary]...` confirma el primario activo.",
+      "option_feedback": [
+        "Incorrecto: `rs0` se inicializa solo con `mongodb1:27017` y `mongodb2:27017`, sin árbitro en el puerto `27019`.",
+        "Correcto: describe exactamente el flujo de inicialización y verificación del Taller 6.",
+        "Incorrecto: `replica_set_init` es un contenedor de inicialización puntual y `INFO replication` es un comando de Redis.",
+        "Incorrecto: no importa la colección `ordenes` y `DESCRIBE CLUSTER` corresponde a Cassandra (`cqlsh`)."
+      ],
+      "key_clue": "rol de replica_set_init y confirmación en mongosh",
+      "source": "Corte_2/Taller_6_MongoDB.md — Secciones 2.2, 2.3 y 3.1"
+    },
+    {
+      "id": 42,
+      "group": 2,
+      "topic": "MongoDB: Replica Sets vs. Sharding",
+      "q": "Una tienda en crecimiento usa un Replica Set de MongoDB, pero el volumen de escrituras ya satura la capacidad de escritura del único nodo primario. Según la arquitectura interna de MongoDB, ¿qué mecanismo debe añadirse para escalar horizontalmente las escrituras?",
+      "options": [
+        "Migrar la colección de formato BSON a archivos de texto plano sin esquemas anidados.",
+        "Desactivar los índices secundarios para permitir que cualquier nodo secundario actúe como primario.",
+        "Agregar más nodos secundarios al mismo Replica Set para que todos reciban escrituras simultáneamente.",
+        "Implementar particionamiento (sharding) de las colecciones entre múltiples replica sets usando una clave de partición."
+      ],
+      "answer": 3,
+      "why_correct": "En MongoDB los Replica Sets proveen alta disponibilidad (un primario recibe escrituras y replica a secundarios), mientras que la escalabilidad horizontal de escritura se logra mediante sharding de colecciones entre múltiples replica sets según una clave de partición.",
+      "option_feedback": [
+        "Incorrecto: MongoDB almacena internamente en BSON y cambiar el formato no resuelve el cuello de botella de escritura.",
+        "Incorrecto: los índices secundarios no impiden elegir múltiples primarios; un Replica Set tiene un único primario.",
+        "Incorrecto: en un Replica Set solo el nodo primario recibe las escrituras; añadir secundarios no escala la escritura.",
+        "Correcto: la Lectura Técnica distingue claramente Replica Sets (alta disponibilidad) de Sharding (escalabilidad horizontal de escritura)."
+      ],
+      "key_clue": "volumen de escrituras satura al único nodo primario en MongoDB",
+      "source": "Corte_2/Lectura_BigData_NoSQL.md — Sección 3.2.B Documentales (MongoDB)"
+    },
+    {
+      "id": 43,
+      "group": 2,
+      "topic": "MongoDB: Consulta sobre arreglos de subdocumentos",
+      "q": "En la colección `ordenes` del Taller 6, cada documento tiene un arreglo `products` de objetos con `product_id`, `name`, `price` y `quantity`. ¿Qué consulta en `mongosh` recupera todas las órdenes que contengan el producto con `product_id` igual a `501`?",
+      "options": [
+        "`db.ordenes.find({ \"products.product_id\": 501 })`",
+        "`db.ordenes.select({ \"products->product_id\": 501 })`",
+        "`db.ordenes.findOne({ products[0].product_id: 501 })`",
+        "`db.ordenes.find({ products: { product_id: 501 } })`"
+      ],
+      "answer": 0,
+      "why_correct": "En MongoDB se consulta por un campo dentro de un arreglo de subdocumentos mediante notación de punto entre comillas: `db.ordenes.find({ \"products.product_id\": 501 })`.",
+      "option_feedback": [
+        "Correcto: es la consulta exacta del Taller 6 para filtrar por un campo anidado dentro de un array.",
+        "Incorrecto: el método `select` y el operador `->` no existen en la API de consultas de `mongosh`.",
+        "Incorrecto: `findOne` solo retorna un documento y la sintaxis `products[0]` sin comillas es inválida en `mongosh`.",
+        "Incorrecto: buscaría un objeto exacto `{ product_id: 501 }` sin los demás campos (`name`, `price`, `quantity`), por lo que no coincidiría."
+      ],
+      "key_clue": "recuperar todas las órdenes con product_id 501 dentro del array products",
+      "source": "Corte_2/Taller_6_MongoDB.md — Sección 3.2 Operaciones CRUD básicas"
+    },
+    {
+      "id": 44,
+      "group": 2,
+      "topic": "MongoDB: Operador posicional $ en updateOne",
+      "q": "Un estudiante intenta actualizar a `3` la cantidad del producto `502` dentro de la orden `1000` ejecutando:\n`db.ordenes.updateOne({ order_id: 1000 }, { $set: { \"products.$.quantity\": 3 } })`\n¿Por qué falla esta instrucción según el Taller 6?",
+      "options": [
+        "Porque el operador `$` únicamente funciona en operaciones `deleteOne` y no en actualizaciones.",
+        "Porque `updateOne` solo modifica el primer elemento del arreglo y exige usar `$unwind` antes de actualizar.",
+        "Porque el operador posicional `$` exige incluir la condición del elemento del arreglo (`\"products.product_id\": 502`) dentro del filtro de `updateOne`.",
+        "Porque el operador `$set` no puede modificar campos numéricos dentro de subdocumentos."
+      ],
+      "answer": 2,
+      "why_correct": "El operador posicional `$` identifica el elemento del arreglo que coincidió con la condición del filtro; sin `\"products.product_id\": 502` en el filtro, MongoDB no sabe qué posición del arreglo `products` actualizar.",
+      "option_feedback": [
+        "Incorrecto: el operador posicional `$` se usa precisamente en actualizaciones (y proyecciones) de arreglos.",
+        "Incorrecto: `$unwind` pertenece a pipelines de agregación (`aggregate`), no a `updateOne`.",
+        "Correcto: el Taller 6 remarca que `\"products.$.quantity\"` requiere incluir `\"products.product_id\": 502` en el filtro.",
+        "Incorrecto: `$set` sí actualiza campos numéricos en subdocumentos sin problema."
+      ],
+      "key_clue": "uso de products.$.quantity sin filtrar por products.product_id",
+      "source": "Corte_2/Taller_6_MongoDB.md — Sección 3.2 y Puntos clave"
+    },
+    {
+      "id": 45,
+      "group": 2,
+      "topic": "MongoDB: Etapa $unwind en agregaciones",
+      "q": "Al calcular el valor total de cada orden en la colección `ordenes` del Taller 6, ¿por qué el pipeline de `aggregate` ejecuta `{ $unwind: \"$products\" }` antes de la etapa `$group`?",
+      "options": [
+        "Para desempaquetar `products` en un documento por ítem y multiplicar precio por cantidad.",
+        "Para eliminar automáticamente las órdenes cuyo estado sea `pending` antes de agrupar.",
+        "Para crear un índice temporal ascendente sobre `order_id` y acelerar la etapa `$sort`.",
+        "Para convertir los subdocumentos BSON de `products` en cadenas de texto compatibles con JSON."
+      ],
+      "answer": 0,
+      "why_correct": "`$unwind` descompone el arreglo `products` en un documento por cada elemento, permitiendo que `$group` aplique `$multiply` entre `$products.price` y `$products.quantity` y acumule el total con `$sum`.",
+      "option_feedback": [
+        "Correcto: el Taller 6 subraya que `$unwind` es paso previo indispensable para agrupar o multiplicar campos dentro de `products`.",
+        "Incorrecto: filtrar documentos por estado corresponde a `$match`, no a `$unwind`.",
+        "Incorrecto: `$unwind` no crea índices; los índices se crean con `createIndex`.",
+        "Incorrecto: `$unwind` opera sobre estructuras BSON nativas sin convertirlas a cadenas JSON."
+      ],
+      "key_clue": "por qué ejecutar $unwind antes de $group sobre products",
+      "source": "Corte_2/Taller_6_MongoDB.md — Sección 3.3 y Puntos clave"
+    },
+    {
+      "id": 46,
+      "group": 2,
+      "topic": "MongoDB: Resultado de pipeline de agregación",
+      "q": "Tras insertar las 3 órdenes del Taller 6 (`1002`: prod 600, qty 2; `1003`: prod 600, qty 1; `1004`: prod 601, qty 5), se ejecuta:\n`db.ordenes.aggregate([{ $unwind: \"$products\" }, { $group: { _id: \"$products.product_id\", total_quantity: { $sum: \"$products.quantity\" } } }, { $sort: { total_quantity: -1 } }])`\n¿Qué resultado devuelve en orden?",
+      "options": [
+        "`[{ _id: 600, total_quantity: 3 }, { _id: 601, total_quantity: 5 }]`",
+        "`[{ _id: 601, total_quantity: 5 }, { _id: 600, total_quantity: 3 }]`",
+        "`[{ _id: 601, total_quantity: 5 }, { _id: 600, total_quantity: 2 }, { _id: 600, total_quantity: 1 }]`",
+        "`[{ _id: 1004, total_quantity: 250 }, { _id: 1002, total_quantity: 200 }, { _id: 1003, total_quantity: 100 }]`"
+      ],
+      "answer": 1,
+      "why_correct": "El pipeline agrupa por `$products.product_id` sumando cantidades (`600` → 2+1 = 3; `601` → 5) y ordena descendentemente (`-1`) por `total_quantity`, dejando primero a `601` (5) y luego a `600` (3).",
+      "option_feedback": [
+        "Incorrecto: ese sería el orden ascendente (`1`), pero la consulta especifica `{ $sort: { total_quantity: -1 } }`.",
+        "Correcto: suma las cantidades por `product_id` y ordena de mayor a menor (`5` antes que `3`).",
+        "Incorrecto: `$group` consolida ambos documentos del producto `600` en una sola entrada con `total_quantity: 3`.",
+        "Incorrecto: esos valores corresponden a la Agregación 2 (valor total por `order_id`), no a la Agregación 1."
+      ],
+      "key_clue": "agrupa por product_id, suma quantity y ordena con total_quantity: -1",
+      "source": "Corte_2/Taller_6_MongoDB.md — Sección 3.3 Consultas de agregación e indexación"
+    },
+    {
+      "id": 47,
+      "group": 2,
+      "topic": "MongoDB: Creación de índices secundarios",
+      "q": "En el Taller 6 se ejecuta `db.ordenes.createIndex({ user_id: 1 })`. ¿Qué efecto técnico produce este comando sobre la colección `ordenes`?",
+      "options": [
+        "Crea un índice secundario ascendente sobre `user_id` para acelerar consultas filtradas por ese campo.",
+        "Garantiza que ningún usuario pueda tener más de una orden en la colección.",
+        "Particiona automáticamente la colección en dos shards entre `mongodb1` y `mongodb2`.",
+        "Convierte `user_id` en la única clave primaria de la colección eliminando el campo `_id`."
+      ],
+      "answer": 0,
+      "why_correct": "`createIndex({ user_id: 1 })` crea un índice ascendente (`1`) sobre el campo `user_id` para mejorar el rendimiento de las búsquedas por usuario sin eliminar `_id` ni imponer unicidad por defecto.",
+      "option_feedback": [
+        "Correcto: crea un índice secundario en orden ascendente (`1`) para optimizar consultas por `user_id`.",
+        "Incorrecto: sin la opción `{ unique: true }`, el índice permite múltiples órdenes para un mismo `user_id` (como `user_id: 125` en el taller).",
+        "Incorrecto: `mongodb1` y `mongodb2` forman un Replica Set, no un clúster con sharding.",
+        "Incorrecto: MongoDB siempre conserva el campo `_id` como identificador único de cada documento."
+      ],
+      "key_clue": "db.ordenes.createIndex({ user_id: 1 })",
+      "source": "Corte_2/Taller_6_MongoDB.md — Sección 3.3 Consultas de agregación e indexación"
+    },
+    {
+      "id": 48,
+      "group": 2,
+      "topic": "MongoDB + FastAPI: Serialización de ObjectId",
+      "q": "En el endpoint `GET /ordenes/{order_id}` de `app.py` (Taller 6), un alumno elimina la línea `order['_id'] = str(order['_id'])` y retorna directamente el diccionario devuelto por `collection.find_one(...)`. ¿Qué sucederá al consultar una orden existente?",
+      "options": [
+        "FastAPI devolverá automáticamente HTTP `404` porque el campo `_id` no coincide con `order_id`.",
+        "Fallará la serialización JSON de la respuesta porque `_id` es un objeto `ObjectId` de BSON que no es serializable directamente a JSON.",
+        "MongoDB eliminará el campo `_id` del documento almacenado en la base de datos.",
+        "El endpoint funcionará normalmente pero omitirá el arreglo `products` de la respuesta."
+      ],
+      "answer": 1,
+      "why_correct": "`find_one` devuelve `_id` como una instancia de `bson.ObjectId`, que el serializador JSON estándar de FastAPI no puede convertir automáticamente; por eso `app.py` lo convierte explícitamente con `str(order['_id'])`.",
+      "option_feedback": [
+        "Incorrecto: la consulta encuentra el documento, por lo que no entra en la rama del `HTTPException(status_code=404)`.",
+        "Correcto: es una de las trampas destacadas en los puntos clave del Taller 6.",
+        "Incorrecto: modificar o leer el diccionario en Python nunca altera el documento en MongoDB.",
+        "Incorrecto: el error ocurre al serializar `_id`, impidiendo retornar la respuesta JSON."
+      ],
+      "key_clue": "eliminar order['_id'] = str(order['_id']) en GET /ordenes/{order_id}",
+      "source": "Corte_2/Taller_6_MongoDB.md — Sección 4.3 y Puntos clave"
+    },
+    {
+      "id": 49,
+      "group": 2,
+      "topic": "MongoDB + FastAPI: URI de conexión y puertos Docker",
+      "q": "Al ejecutar `uvicorn app:app` directamente en el equipo host (fuera de la red interna de Docker), `app.py` falla al conectar con `MongoClient(\"mongodb://mongodb1:27017,mongodb2:27017/?replicaSet=rs0\")`. ¿Cuál es la causa señalada en el Taller 6?",
+      "options": [
+        "FastAPI exige conectarse por protocolo HTTP al puerto `27017` en lugar del esquema `mongodb://`.",
+        "PyMongo no soporta el parámetro `replicaSet=rs0` en versiones modernas de Python 3.",
+        "El servicio `mongodb2` debe detenerse para que FastAPI pueda conectarse al nodo primario.",
+        "Los nombres `mongodb1` y `mongodb2` son internos de Docker; en el host se mapean `27017` y `27018`."
+      ],
+      "answer": 3,
+      "why_correct": "Los nombres `mongodb1` y `mongodb2` solo resuelven dentro de la red de Docker Compose (o si se mapean manualmente en el host), donde además los puertos publicados hacia el host son `27017` y `27018`.",
+      "option_feedback": [
+        "Incorrecto: PyMongo se conecta siempre mediante el protocolo binario `mongodb://`, nunca por HTTP.",
+        "Incorrecto: PyMongo soporta completamente `replicaSet=rs0` en la URI.",
+        "Incorrecto: detener `mongodb2` rompería la redundancia del Replica Set y no resolvería el hostname `mongodb1`.",
+        "Correcto: el Taller 6 advierte específicamente sobre la resolución de hostnames Docker vs. puertos mapeados `27017` y `27018` en el host."
+      ],
+      "key_clue": "ejecutar uvicorn en el host con mongodb1:27017,mongodb2:27017",
+      "source": "Corte_2/Taller_6_MongoDB.md — Secciones 2.2, 4.3 y Puntos clave"
+    },
+    {
+      "id": 50,
+      "group": 2,
+      "topic": "MongoDB + FastAPI: Validación de PUT y DELETE",
+      "q": "En `app.py` del Taller 6, ¿qué propiedades del objeto `result` devuelto por PyMongo se verifican en `PUT /ordenes/{order_id}` y `DELETE /ordenes/{order_id}` para lanzar `HTTPException(status_code=404)` cuando la orden no existe?",
+      "options": [
+        "`result.was_applied == False` en `PUT` y `result.modified_count == 0` en `DELETE`.",
+        "`result.acknowledged == False` en ambos endpoints.",
+        "`result.matched_count == 0` en `PUT` y `result.deleted_count == 0` en `DELETE`.",
+        "`result.inserted_id is None` en `PUT` y `result.matched_count == 0` en `DELETE`."
+      ],
+      "answer": 2,
+      "why_correct": "En `app.py`, `update_order_status` comprueba `result.matched_count == 0` y `delete_order` comprueba `result.deleted_count == 0` para devolver HTTP `404` cuando no se encontró la orden.",
+      "option_feedback": [
+        "Incorrecto: `was_applied` pertenece al driver de Cassandra (Taller 9), no a PyMongo.",
+        "Incorrecto: `acknowledged` indica si el servidor confirmó la operación, no si algún documento coincidió con el filtro.",
+        "Correcto: coincide exactamente con la tabla de endpoints y el código de `app.py` del Taller 6.",
+        "Incorrecto: `inserted_id` pertenece a `insert_one` (`POST`) y `matched_count` no es la métrica de `delete_one`."
+      ],
+      "key_clue": "propiedades de result en PUT y DELETE para lanzar HTTP 404 en PyMongo",
+      "source": "Corte_2/Taller_6_MongoDB.md — Secciones 4.2, 4.3 y Puntos clave"
+    },
+    {
+      "id": 51,
+      "group": 2,
+      "topic": "Teoría de Grafos: Adyacencia libre de índice",
+      "q": "Una red social necesita consultar contactos de segundo y tercer grado entre millones de usuarios en milisegundos. ¿Qué característica interna de motores como Neo4j hace que estos recorridos escalen mucho mejor que múltiples `JOIN` en SQL?",
+      "options": [
+        "La adyacencia libre de índice (index-free adjacency), donde cada nodo almacena referencias físicas directas a sus relaciones vecinas.",
+        "El uso de LSM-Trees y SSTables inmutables para evitar escrituras aleatorias en disco.",
+        "El particionamiento mediante hashing consistente sobre un anillo circular de nodos.",
+        "La incrustación de toda la red social dentro de un único documento JSON en memoria."
+      ],
+      "answer": 0,
+      "why_correct": "Con index-free adjacency cada nodo guarda punteros físicos directos a sus relaciones vecinas, por lo que recorrer un salto tiene costo prácticamente constante e independiente del tamaño total del grafo.",
+      "option_feedback": [
+        "Correcto: es el mecanismo interno clave de las bases de datos de grafos destacado en la Lectura Técnica.",
+        "Incorrecto: LSM-Trees y SSTables son la arquitectura interna de bases columnares (Cassandra, Bigtable).",
+        "Incorrecto: el hashing consistente en anillo corresponde a bases clave-valor y Cassandra.",
+        "Incorrecto: las bases de grafos modelan nodos y aristas enlazados, no un documento JSON monolítico."
+      ],
+      "key_clue": "recorrer relaciones de segundo y tercer grado con costo prácticamente constante",
+      "source": "Corte_2/Lectura_BigData_NoSQL.md — Sección 3.2.D Grafos"
+    },
+    {
+      "id": 52,
+      "group": 2,
+      "topic": "Neo4j: Topología Causal Cluster y puertos",
+      "q": "En el Causal Cluster de 3 nodos CORE del Taller 7 (`neo4j_core1`, `neo4j_core2`, `neo4j_core3`), ¿qué función cumplen los puertos internos `:5000`, `:7000` y `:7687` configurados en las variables de entorno?",
+      "options": [
+        "`:5000` para autenticación de usuarios, `:7000` para métricas Prometheus y `:7687` para HTTP Browser.",
+        "`:5000` para descubrimiento del clúster (Discovery), `:7000` para consenso Raft y `:7687` para el conector Bolt.",
+        "`:5000` para protocolo Gossip, `:7000` para CQL y `:7687` para copias de seguridad.",
+        "`:5000` para tráfico HTTP Browser, `:7000` para FastAPI y `:7687` para replicación Raft."
+      ],
+      "answer": 1,
+      "why_correct": "En el `docker-compose.yml` del Taller 7 se configuran `NEO4J_dbms_cluster_discovery_address=:5000`, `NEO4J_dbms_cluster_raft_address=:7000` y `NEO4J_dbms_connector_bolt_listen_address=:7687`.",
+      "option_feedback": [
+        "Incorrecto: `:7687` es el conector binario Bolt, mientras HTTP Browser usa `:7474`.",
+        "Correcto: coincide exactamente con la tabla de puertos internos del Causal Cluster en el Taller 7.",
+        "Incorrecto: Gossip y CQL son propios de Apache Cassandra (Taller 9).",
+        "Incorrecto: HTTP Browser corre en el puerto `:7474` y Raft corre en `:7000`, no en `:7687`."
+      ],
+      "key_clue": "puertos internos :5000, :7000 y :7687 en el Causal Cluster de Neo4j",
+      "source": "Corte_2/Taller_7_Neo4j.md — Secciones 2.2 y 2.3"
+    },
+    {
+      "id": 53,
+      "group": 2,
+      "topic": "Neo4j: Variables obligatorias en nodos CORE",
+      "q": "Al intentar levantar el clúster de 3 nodos CORE en Neo4j 4.4 con Docker Compose, los contenedores se detienen inmediatamente tras iniciar porque falta una variable de entorno obligatoria exigida al activar `NEO4J_dbms_mode=CORE`. ¿Cuál es esa variable?",
+      "options": [
+        "`NEO4J_APPENDONLY=yes`",
+        "`NEO4J_REPLICATION_FACTOR=3`",
+        "`NEO4J_ENABLE_DETACH_DELETE=true`",
+        "`NEO4J_ACCEPT_LICENSE_AGREEMENT=yes`"
+      ],
+      "answer": 3,
+      "why_correct": "En el Taller 7 cada nodo configurado con `NEO4J_dbms_mode=CORE` requiere obligatoriamente incluir `NEO4J_ACCEPT_LICENSE_AGREEMENT=yes` para poder arrancar el clúster.",
+      "option_feedback": [
+        "Incorrecto: `--appendonly yes` es un flag de persistencia AOF de Redis, no una variable de Neo4j.",
+        "Incorrecto: `replication_factor: 3` pertenece a la creación de keyspaces en Cassandra.",
+        "Incorrecto: `DETACH DELETE` es una cláusula nativa de Cypher, no requiere variable de entorno.",
+        "Correcto: el Taller 7 destaca en sus puntos clave que `NEO4J_ACCEPT_LICENSE_AGREEMENT=yes` es obligatoria junto con `NEO4J_dbms_mode=CORE`."
+      ],
+      "key_clue": "variable obligatoria al activar NEO4J_dbms_mode=CORE en Docker",
+      "source": "Corte_2/Taller_7_Neo4j.md — Sección 2.3 y Puntos clave"
+    },
+    {
+      "id": 54,
+      "group": 2,
+      "topic": "Neo4j: Verificación de roles en el Causal Cluster",
+      "q": "Después de esperar unos minutos a que se forme el Causal Cluster de Neo4j, ¿qué comando se ejecuta en Neo4j Browser y qué roles confirman que el clúster está sano?",
+      "options": [
+        "`DESCRIBE CLUSTER`, verificando que todos los nodos aparezcan como `SEED`.",
+        "`rs.status()`, verificando que exista un `PRIMARY` y dos `ARBITER`.",
+        "`:cluster status`, verificando que un nodo tenga rol `LEADER` (primario) y los otros dos rol `FOLLOWER` (secundarios).",
+        "`INFO replication`, verificando que haya un `master` y dos `slaves` conectados."
+      ],
+      "answer": 2,
+      "why_correct": "En la consola de Neo4j Browser se ejecuta `:cluster status` para verificar que un nodo CORE asumió el rol `LEADER` y los demás el rol `FOLLOWER`.",
+      "option_feedback": [
+        "Incorrecto: `DESCRIBE CLUSTER` y nodos `seed` corresponden a Apache Cassandra (`cqlsh`).",
+        "Incorrecto: `rs.status()` corresponde a un Replica Set de MongoDB (`mongosh`).",
+        "Correcto: coincide exactamente con la sección 3.1 y puntos clave del Taller 7.",
+        "Incorrecto: `INFO replication` con `master`/`slave` corresponde a Redis (`redis-cli`)."
+      ],
+      "key_clue": "comando en Neo4j Browser y roles del Causal Cluster",
+      "source": "Corte_2/Taller_7_Neo4j.md — Sección 3.1 y Puntos clave"
+    },
+    {
+      "id": 55,
+      "group": 2,
+      "topic": "Neo4j: Protocolo HTTP Browser vs. Bolt en FastAPI",
+      "q": "Un estudiante configura `NEO4J_URI=http://localhost:7474` en el archivo `.env` de su API FastAPI con `py2neo` porque esa es la URL que usa en el navegador. ¿Por qué esta configuración es incorrecta respecto al Taller 7?",
+      "options": [
+        "Porque `7474` es HTTP para Neo4j Browser y la API usa Bolt en `bolt://localhost:7687`.",
+        "Porque `7474` corresponde al puerto HTTP de `neo4j_core2` y no al de `neo4j_core1`.",
+        "Porque `py2neo` solo funciona si se conecta directamente al puerto de consenso Raft `7000`.",
+        "Porque FastAPI exige especificar los tres puertos `7474,7475,7476` juntos en `NEO4J_URI`."
+      ],
+      "answer": 0,
+      "why_correct": "Neo4j Browser se accede por HTTP en `http://localhost:7474`, mientras que la aplicación FastAPI en el Taller 7 se conecta mediante el conector binario Bolt configurado en `.env` como `NEO4J_URI=bolt://localhost:7687`.",
+      "option_feedback": [
+        "Correcto: el Taller 7 remarca esta distinción clave entre HTTP (`7474`) y Bolt (`7687`).",
+        "Incorrecto: `7474` sí pertenece a `neo4j_core1` (mientras `7475` y `7476` son de `core2` y `core3`).",
+        "Incorrecto: el puerto `7000` es exclusivo para comunicación interna Raft entre nodos CORE.",
+        "Incorrecto: el `.env` del taller usa el conector Bolt `bolt://localhost:7687`."
+      ],
+      "key_clue": "usar http://localhost:7474 en .env de FastAPI con py2neo",
+      "source": "Corte_2/Taller_7_Neo4j.md — Secciones 3.1, 4.1 y Puntos clave"
+    },
+    {
+      "id": 56,
+      "group": 2,
+      "topic": "Neo4j: Consultas de patrones dirigidos en Cypher",
+      "q": "En el grafo del Taller 7 existen 4 nodos `:Person` (`Juan`, `Ana`, `Luis`, `Maria`) y dos relaciones dirigidas: `(Juan)-[:KNOWS {since: 2020}]->(Ana)` y `(Luis)-[:KNOWS]->(Juan)`. ¿Qué devuelve exactamente la consulta:\n`MATCH (p1:Person)-[:KNOWS]->(p2:Person) RETURN p1, p2`?",
+      "options": [
+        "Los 4 nodos `:Person`, incluyendo a `Maria` con `p2` igual a `null`.",
+        "Cuatro pares en ambos sentidos: `(Juan, Ana)`, `(Ana, Juan)`, `(Luis, Juan)` y `(Juan, Luis)`.",
+        "Únicamente `(Juan, Ana)`, porque es la única relación que posee la propiedad `since`.",
+        "Dos pares dirigidos: `(Juan, Ana)` y `(Luis, Juan)`."
+      ],
+      "answer": 3,
+      "why_correct": "La flecha `->` en Cypher filtra estrictamente por la dirección de la relación `[:KNOWS]`, por lo que solo coinciden los dos patrones `(Juan)->(Ana)` y `(Luis)->(Juan)`; `Maria` no tiene relaciones y no aparece.",
+      "option_feedback": [
+        "Incorrecto: `MATCH` (a diferencia de `OPTIONAL MATCH`) descarta nodos que no cumplen el patrón, por lo que `Maria` no aparece.",
+        "Incorrecto: devolver ambos sentidos solo ocurriría omitiendo la flecha (`-[:KNOWS]-`).",
+        "Incorrecto: el patrón `[:KNOWS]` coincide con cualquier relación de ese tipo tenga o no propiedades.",
+        "Correcto: respeta tanto la dirección `->` como el hecho de que no se filtró por la propiedad `since`."
+      ],
+      "key_clue": "patrón dirigido (p1:Person)-[:KNOWS]->(p2:Person)",
+      "source": "Corte_2/Taller_7_Neo4j.md — Sección 3.2 Modelo de grafo y operaciones Cypher"
+    },
+    {
+      "id": 57,
+      "group": 2,
+      "topic": "Neo4j: DELETE vs. DETACH DELETE en Cypher",
+      "q": "En el Taller 7 se necesita eliminar al nodo `Luis`, quien mantiene una relación `[:KNOWS]` saliente hacia `Juan`. ¿Por qué la consulta usa `DETACH DELETE p` en lugar de `DELETE p`?",
+      "options": [
+        "Porque `DELETE p` borra únicamente las propiedades del nodo pero deja el nodo vacío en el grafo.",
+        "Porque en un Causal Cluster `DELETE` simple solo se ejecuta en los nodos `FOLLOWER`.",
+        "Porque `DETACH DELETE p` también elimina en cascada al nodo `Juan` por estar conectado con `Luis`.",
+        "Porque `DETACH DELETE p` elimina simultáneamente el nodo y todas sus relaciones asociadas, evitando el error de borrar un nodo aún conectado."
+      ],
+      "answer": 3,
+      "why_correct": "En Cypher no se puede eliminar un nodo que todavía tiene relaciones conectadas mediante `DELETE` simple; `DETACH DELETE p` borra primero sus relaciones asociadas y luego el nodo `p` (sin borrar los nodos vecinos).",
+      "option_feedback": [
+        "Incorrecto: para quitar propiedades se usa `REMOVE`, no `DELETE`.",
+        "Incorrecto: todas las escrituras se coordinan a través del `LEADER` independientemente de usar `DELETE` o `DETACH DELETE`.",
+        "Incorrecto: `DETACH DELETE p` elimina las aristas conectadas a `p`, pero jamás borra el nodo vecino `Juan`.",
+        "Correcto: el Taller 7 subraya el uso de `DETACH DELETE p` precisamente porque `Luis` tiene la relación `[:KNOWS]` hacia `Juan`."
+      ],
+      "key_clue": "eliminar a Luis que tiene relación [:KNOWS] hacia Juan",
+      "source": "Corte_2/Taller_7_Neo4j.md — Sección 3.2 y Puntos clave"
+    },
+    {
+      "id": 58,
+      "group": 2,
+      "topic": "Neo4j + FastAPI: Persistencia con graph.push en py2neo",
+      "q": "En el endpoint `PUT /person/{name}` de `app.py` (Taller 7), se recupera `person_node` con `graph.nodes.match(\"Person\", name=name).first()`, se ejecuta `person_node['age'] = age`, pero el programador olvida llamar a `graph.push(person_node)`. ¿Cuál será el resultado?",
+      "options": [
+        "El cambio se guarda automáticamente en Neo4j apenas la función retorna la respuesta HTTP `200`.",
+        "Neo4j lanza una excepción `ConnectionError` porque el nodo está bloqueado por una transacción abierta.",
+        "La edad solo se modifica en el objeto Python en memoria y el cambio nunca se persiste en la base de datos Neo4j.",
+        "Se crea un segundo nodo `:Person` duplicado con el mismo nombre y la nueva edad."
+      ],
+      "answer": 2,
+      "why_correct": "En `py2neo`, modificar un atributo de un objeto `Node` recuperado solo altera su estado local en memoria; es obligatorio llamar a `graph.push(person_node)` para sincronizar la actualización con Neo4j.",
+      "option_feedback": [
+        "Incorrecto: `py2neo` no sincroniza automáticamente objetos `Node` al finalizar la función.",
+        "Incorrecto: en `PUT` no se abrió una transacción explícita con `graph.begin()` y no se lanza `ConnectionError`.",
+        "Correcto: los puntos clave del Taller 7 destacan explícitamente la necesidad de llamar a `graph.push(person_node)`.",
+        "Incorrecto: no se ejecuta ningún `CREATE` ni `tx.create`, por lo que no se duplica el nodo."
+      ],
+      "key_clue": "modificar person_node['age'] olvidando graph.push(person_node)",
+      "source": "Corte_2/Taller_7_Neo4j.md — Sección 4.3 y Puntos clave"
+    },
+    {
+      "id": 59,
+      "group": 2,
+      "topic": "Neo4j + FastAPI: Manejo de transacciones en py2neo",
+      "q": "Al comparar los endpoints `POST /person` y `DELETE /person/{name}` en `app.py` del Taller 7, ¿qué patrón comparten para confirmar cambios en Neo4j con `py2neo`?",
+      "options": [
+        "Ambos utilizan `graph.push(...)` sin abrir transacciones ni escribir sentencias Cypher.",
+        "Ambos abren una transacción con `tx = graph.begin()`, ejecutan la operación (`tx.create(node)` o `tx.run(query)`) y finalizan con `tx.commit()`.",
+        "Ambos se ejecutan mediante `docker exec` invocando la consola interactiva de Neo4j.",
+        "Ambos verifican `result.deleted_count == 0` para retornar HTTP `404` antes de hacer `commit`."
+      ],
+      "answer": 1,
+      "why_correct": "En `app.py` del Taller 7, `POST` usa `tx = graph.begin()`, `tx.create(node)` y `tx.commit()`, mientras `DELETE` usa `tx = graph.begin()`, `tx.run(query)` con `DETACH DELETE` y `tx.commit()`.",
+      "option_feedback": [
+        "Incorrecto: `graph.push` se usa en `PUT`, mientras `POST` y `DELETE` usan transacciones explícitas y `DELETE` ejecuta Cypher.",
+        "Correcto: refleja fielmente la implementación de ambos endpoints en el archivo `app.py` del Taller 7.",
+        "Incorrecto: la API se comunica directamente por Bolt mediante `py2neo`, no mediante `docker exec`.",
+        "Incorrecto: `deleted_count` es de PyMongo (Taller 6); de hecho, el `DELETE` del Taller 7 ni siquiera valida existencia previa."
+      ],
+      "key_clue": "patrón compartido por POST y DELETE en app.py con py2neo",
+      "source": "Corte_2/Taller_7_Neo4j.md — Secciones 4.2, 4.3 y Puntos clave"
+    },
+    {
+      "id": 60,
+      "group": 2,
+      "topic": "Decisión de diseño: MongoDB vs. Neo4j",
+      "q": "Un e-commerce como TiendaXpress debe implementar dos módulos nuevos: (M1) un catálogo donde conviven camisetas (talla, color) y televisores (pulgadas, resolución, puertos HDMI); y (M2) un recomendador que sugiere productos comprados por clientes con gustos similares a dos saltos. ¿Qué asignación tecnológica es más adecuada?",
+      "options": [
+        "MongoDB para ambos módulos porque `$unwind` reemplaza la adyacencia libre de índice en cualquier profundidad.",
+        "Neo4j para M1 por su esquema tabular y MongoDB para M2 mediante `JOIN` entre colecciones.",
+        "MongoDB para M1 (documentos con esquema flexible por categoría) y Neo4j para M2 (recorridos rápidos de relaciones cliente-producto).",
+        "Neo4j para ambos módulos porque los grafos están diseñados principalmente para catálogos sin relaciones."
+      ],
+      "answer": 2,
+      "why_correct": "La Guía asigna MongoDB (documental) al catálogo de productos por sus atributos heterogéneos entre categorías, y Neo4j (grafos) al motor de recomendaciones donde el valor reside en recorrer relaciones cliente-producto a varios saltos.",
+      "option_feedback": [
+        "Incorrecto: `$unwind` desempaqueta arreglos dentro de un documento, no sustituye recorridos profundos entre nodos.",
+        "Incorrecto: invierte las fortalezas principales de ambas familias y Neo4j no usa un esquema tabular.",
+        "Correcto: replica exactamente la arquitectura poliglota justificada en TiendaXpress.",
+        "Incorrecto: usar grafos para un catálogo de atributos aislados sin relaciones complejas no aprovecha su fortaleza."
+      ],
+      "key_clue": "catálogo heterogéneo (M1) vs. recomendaciones a dos saltos cliente-producto (M2)",
+      "source": "Corte_2/Guia_BigData_NoSQL.md — Secciones 4.2, 4.4 y 6.3"
+    },
+    {
+      "id": 61,
+      "group": 3,
+      "topic": "Teoría Clave-Valor: Hashing consistente",
+      "q": "Un clúster clave-valor necesita añadir dos servidores nuevos sin tener que reubicar casi la totalidad de sus millones de claves como ocurriría con `hash(clave) % N`. ¿Qué mecanismo interno resuelve este problema?",
+      "options": [
+        "Elección de líder por consenso Raft cada vez que se inserta una nueva clave en el anillo.",
+        "Compactación mayor (major compaction), que recalcula las particiones sobre SSTables.",
+        "Adyacencia libre de índice, que reasigna las claves siguiendo punteros físicos vecinos.",
+        "Hashing consistente sobre un anillo, donde añadir un nodo redistribuye muy pocas claves."
+      ],
+      "answer": 3,
+      "why_correct": "El hashing consistente ubica nodos y claves en un espacio circular ('anillo') donde cada nodo atiende un rango contiguo; al añadir o retirar nodos, el impacto en la redistribución de claves es mínimo.",
+      "option_feedback": [
+        "Incorrecto: Raft gestiona consenso de liderazgo (como en Neo4j), no distribución de claves sin remapeo masivo.",
+        "Incorrecto: la compactación mayor fusiona SSTables en sistemas LSM-Tree como Bigtable/Cassandra, no particiona claves.",
+        "Incorrecto: la adyacencia libre de índice es el mecanismo interno de las bases de grafos.",
+        "Correcto: la Lectura Técnica destaca el hashing consistente sobre un anillo frente al módulo simple."
+      ],
+      "key_clue": "añadir nodos sin reubicar casi todas las claves como en hash(clave) % N",
+      "source": "Corte_2/Lectura_BigData_NoSQL.md — Sección 3.2.A Clave-valor"
+    },
+    {
+      "id": 62,
+      "group": 3,
+      "topic": "Redis: Topología Docker Master-Slave y persistencia",
+      "q": "En el `docker-compose.yml` del Taller 8 se despliegan `redis-master`, `redis-slave1` y `redis-slave2`. ¿Qué combinación de flags y comandos configura la persistencia del maestro, enlaza las réplicas y verifica el estado de replicación?",
+      "options": [
+        "`--gossip yes` en el maestro, `--follow redis-master 6379` en los slaves y `DESCRIBE CLUSTER`.",
+        "`--appendonly yes` en el maestro, `--slaveof redis-master 6379` en los slaves y `INFO replication` desde `redis-cli`.",
+        "`--in-memory true` en el maestro, `--replica-port 6380` en los slaves y `:cluster status`.",
+        "`--replSet rs0` en el maestro, `--seed redis-master` en los slaves y `rs.status()` desde `redis-cli`."
+      ],
+      "answer": 1,
+      "why_correct": "En el Taller 8 `redis-master` inicia con `redis-server --appendonly yes` (puerto `6379:6379`), las réplicas con `redis-server --slaveof redis-master 6379` (`6380` y `6381`), y el estado se comprueba con `INFO replication`.",
+      "option_feedback": [
+        "Incorrecto: `gossip` y `DESCRIBE CLUSTER` corresponden a Apache Cassandra.",
+        "Correcto: reproduce exactamente la configuración Docker y verificación del Taller 8.",
+        "Incorrecto: `:cluster status` es el comando de Neo4j Browser.",
+        "Incorrecto: `--replSet` y `rs.status()` son de MongoDB; `seed` es de Cassandra."
+      ],
+      "key_clue": "persistencia en redis-master, enlace de slaves y comando de verificación",
+      "source": "Corte_2/Taller_8_Redis.md — Secciones 2.2, 2.3 y 3.1"
+    },
+    {
+      "id": 63,
+      "group": 3,
+      "topic": "Redis: Orden resultante en Lists (LPUSH y RPUSH)",
+      "q": "Sobre una clave `notifications` vacía en `redis-cli`, se ejecutan en orden los comandos del Taller 8:\n1. `LPUSH notifications 'user_login' 'new_purchase'`\n2. `RPUSH notifications 'page_view'`\n3. `LRANGE notifications 0 -1`\n¿En qué orden exacto devuelve Redis los elementos?",
+      "options": [
+        "`['page_view', 'new_purchase', 'user_login']`",
+        "`['new_purchase', 'user_login', 'page_view']`",
+        "`['user_login', 'page_view', 'new_purchase']`",
+        "`['user_login', 'new_purchase', 'page_view']`"
+      ],
+      "answer": 1,
+      "why_correct": "`LPUSH` inserta por la izquierda de izquierda a derecha: primero entra `'user_login'`, luego `'new_purchase'` queda a su izquierda (`['new_purchase', 'user_login']`); después `RPUSH` añade `'page_view'` al extremo derecho, y `LRANGE 0 -1` lista todo el rango.",
+      "option_feedback": [
+        "Incorrecto: `RPUSH` inserta por la derecha (final), no por la izquierda.",
+        "Correcto: `'new_purchase'` queda en índice 0, `'user_login'` en índice 1 y `'page_view'` al final por `RPUSH`.",
+        "Incorrecto: `'page_view'` se agregó al final con `RPUSH`, nunca en medio.",
+        "Incorrecto: omite que `LPUSH` inserta cada elemento sucesivo en la cabeza (izquierda), invirtiendo el orden de sus argumentos."
+      ],
+      "key_clue": "LPUSH 'user_login' 'new_purchase' seguido de RPUSH 'page_view'",
+      "source": "Corte_2/Taller_8_Redis.md — Sección 3.2 y Puntos clave"
+    },
+    {
+      "id": 64,
+      "group": 3,
+      "topic": "Redis: Selección entre Strings, Hashes y Lists",
+      "q": "En el Taller 8 se almacena un producto con múltiples atributos (`name`, `price`, `stock`) bajo la clave `product:1` y luego se necesita actualizar solo el campo `stock` a `49` sin reescribir todo el objeto. ¿Qué estructura y comando de Redis se emplean?",
+      "options": [
+        "String con JSON serializado, mediante `GETSET product:1 49`.",
+        "List, mediante `RPUSH product:1 stock 49`.",
+        "Hash, mediante `HSET product:1 stock 49`.",
+        "String, mediante `SET product:1 stock 49`."
+      ],
+      "answer": 2,
+      "why_correct": "Los Hashes de Redis modelan objetos con múltiples campos (`HSET product:1 name 'Laptop' price 1200 stock 50`) y permiten leer o actualizar campos individuales directamente (`HGET product:1 name`, `HSET product:1 stock 49`).",
+      "option_feedback": [
+        "Incorrecto: serializar todo como String obligaría a leer y reescribir el objeto completo.",
+        "Incorrecto: las Lists almacenan secuencias ordenadas (como `notifications`), no campos nombrados de un objeto.",
+        "Correcto: coincide exactamente con la operación UPDATE de Hashes en el Taller 8.",
+        "Incorrecto: `SET` almacena un único valor escalar por clave y no acepta pares campo-valor como `stock 49`."
+      ],
+      "key_clue": "actualizar solo el campo stock de product:1 sin reescribir todo el objeto",
+      "source": "Corte_2/Taller_8_Redis.md — Sección 3.2 Manipulación de estructuras de datos nativas"
+    },
+    {
+      "id": 65,
+      "group": 3,
+      "topic": "Redis + FastAPI: decode_responses=True y conversión de tipos",
+      "q": "En `app.py` del Taller 8, el cliente se crea con `redis.Redis(..., decode_responses=True)`. ¿Por qué el endpoint `GET /product/{product_id}` incluye la comprensión `{k: float(v) if k in [\"price\", \"stock\"] else v for k, v in product_data.items()}`?",
+      "options": [
+        "Porque Redis almacena los números en formato hexadecimal y Python no puede interpretarlos.",
+        "Porque `decode_responses=True` hace que `r.hgetall()` devuelva todos los valores como `str`.",
+        "Porque Pydantic rechaza devolver valores numéricos enteros en endpoints `GET` de FastAPI.",
+        "Porque `r.hgetall()` devuelve una lista de tuplas binarias que deben convertirse en diccionario."
+      ],
+      "answer": 1,
+      "why_correct": "Al usar `decode_responses=True`, `redis-py` decodifica los bytes a `str`, por lo que todos los valores devueltos por `r.hgetall(product_key)` llegan como cadenas; por eso `app.py` convierte explícitamente `price` y `stock` a número.",
+      "option_feedback": [
+        "Incorrecto: Redis guarda los valores como secuencias de bytes/cadenas UTF-8, no en hexadecimal.",
+        "Correcto: es una de las trampas prácticas documentadas explícitamente en el Taller 8.",
+        "Incorrecto: FastAPI retorna enteros sin problema; el motivo es que `hgetall` entrega todos los valores como `str`.",
+        "Incorrecto: `r.hgetall()` en `redis-py` ya retorna un diccionario de Python."
+      ],
+      "key_clue": "por qué convertir price y stock tras r.hgetall con decode_responses=True",
+      "source": "Corte_2/Taller_8_Redis.md — Sección 4.3 y Puntos clave"
+    },
+    {
+      "id": 66,
+      "group": 3,
+      "topic": "Redis + FastAPI: Control previo con r.exists()",
+      "q": "En `app.py` del Taller 8, ¿por qué tanto `POST /product` como `PUT /product/{product_id}` ejecutan primero `r.exists(product_key)` antes de invocar `r.hmset(...)` o `r.hset(...)`?",
+      "options": [
+        "Porque `HSET`/`HMSET` fallan con excepción si no se llama antes a `r.exists()` en la sesión.",
+        "Porque Redis exige verificar la clave para activar el modo `--appendonly yes` por operación.",
+        "Porque `r.exists()` sincroniza obligatoriamente los datos desde `redis-slave1` al maestro.",
+        "Porque `HSET`/`HMSET` sobrescriben o crean sin avisar; así `POST` da `400` y `PUT` da `404`."
+      ],
+      "answer": 3,
+      "why_correct": "Como `HSET` y `HMSET` crean o sobrescriben claves silenciosamente, la API usa `r.exists(product_key)` para respetar la semántica REST: impedir duplicados en `POST` (HTTP 400) y evitar crear registros fantasma en `PUT` (HTTP 404).",
+      "option_feedback": [
+        "Incorrecto: `HSET`/`HMSET` no requieren llamar a `exists()` para ejecutarse; justamente su comportamiento silencioso motiva la validación.",
+        "Incorrecto: `--appendonly yes` es una configuración global del servidor al iniciar.",
+        "Incorrecto: la replicación fluye de maestro a réplicas y `exists()` es solo una lectura de comprobación.",
+        "Correcto: coincide exactamente con la tabla de endpoints y los puntos clave del Taller 8."
+      ],
+      "key_clue": "por qué validar r.exists(product_key) antes de hmset y hset",
+      "source": "Corte_2/Taller_8_Redis.md — Secciones 4.2, 4.3 y Puntos clave"
+    },
+    {
+      "id": 67,
+      "group": 3,
+      "topic": "Redis + FastAPI: Resolución de REDIS_HOST",
+      "q": "Un estudiante copia el archivo `.env` del Taller 8 (`REDIS_HOST=redis-master`, `REDIS_PORT=6379`) y ejecuta `uvicorn app:app` directamente en su máquina local (fuera de Docker). Al arrancar, `r.ping()` lanza `ConnectionError`. ¿Cuál es la causa más probable?",
+      "options": [
+        "El comando `r.ping()` está deshabilitado cuando el servidor arranca con `--appendonly yes`.",
+        "El puerto `6379` pertenece únicamente a `redis-slave2` y no al maestro.",
+        "El hostname `redis-master` solo resuelve dentro de la red de Docker; desde el host local la API debe apuntar a `localhost:6379`.",
+        "La librería `python-dotenv` ignora las variables cuyo nombre comience por `REDIS_`."
+      ],
+      "answer": 2,
+      "why_correct": "`redis-master` es el nombre del contenedor/servicio en Docker; fuera de Docker no resuelve por DNS local, por lo que debe usarse `localhost` (el valor por defecto en `os.getenv(\"REDIS_HOST\", \"localhost\")`) donde el maestro expone `6379:6379`.",
+      "option_feedback": [
+        "Incorrecto: `r.ping()` funciona normalmente con AOF habilitado.",
+        "Incorrecto: `6379:6379` está mapeado a `redis-master` (`redis-slave2` usa `6381:6379`).",
+        "Correcto: el Taller 8 advierte expresamente sobre esta trampa de `REDIS_HOST` al ejecutar la API fuera de Docker.",
+        "Incorrecto: `load_dotenv()` carga `REDIS_HOST` normalmente; el problema es que el valor `redis-master` no resuelve en el host."
+      ],
+      "key_clue": "REDIS_HOST=redis-master en .env al ejecutar uvicorn fuera de Docker",
+      "source": "Corte_2/Taller_8_Redis.md — Secciones 4.1, 4.3 y Puntos clave"
+    },
+    {
+      "id": 68,
+      "group": 3,
+      "topic": "Teoría Columnar: LSM-Tree y SSTables",
+      "q": "¿Por qué las bases columnares como Apache Cassandra y Google Bigtable superan ampliamente a los árboles B tradicionales bajo cargas masivas de escritura continua (como sensores IoT o telemetría)?",
+      "options": [
+        "Porque descartan los registros antiguos en RAM sin escribir copias persistentes en disco.",
+        "Porque convierten cada inserción en una transacción distribuida de dos fases en el clúster.",
+        "Porque almacenan todas las columnas sin ordenamiento para evitar mantener índices internos.",
+        "Porque usan LSM-Trees: escriben a RAM y log secuencial, fusionando luego en SSTables."
+      ],
+      "answer": 3,
+      "why_correct": "El LSM-Tree (Log-Structured Merge Tree) transforma escrituras aleatorias en escrituras secuenciales rápidas (estructura en memoria + log secuencial) que luego se compactan periódicamente en SSTables ordenadas e inmutables.",
+      "option_feedback": [
+        "Incorrecto: sí persisten en disco de forma duradera mediante el log secuencial y las SSTables.",
+        "Incorrecto: las transacciones en dos fases degradarían severamente el throughput de escritura.",
+        "Incorrecto: las SSTables son precisamente archivos ordenados, no desordenados.",
+        "Correcto: es el fundamento arquitectónico de la familia columnar explicado en la Lectura Técnica."
+      ],
+      "key_clue": "ventaja de Cassandra y Bigtable frente a árboles B en escritura masiva",
+      "source": "Corte_2/Lectura_BigData_NoSQL.md — Sección 3.2.C Columnares"
+    },
+    {
+      "id": 69,
+      "group": 3,
+      "topic": "Teoría Cassandra: Protocolo Gossip sin coordinador central",
+      "q": "A diferencia de arquitecturas con un servidor Master centralizado, ¿cómo descubren y supervisan los nodos de Apache Cassandra qué pares están vivos o caídos dentro del clúster?",
+      "options": [
+        "Revisando un archivo compartido en NFS cada vez que llega una consulta CQL al nodo.",
+        "Mediante gossip protocol: intercambian estado con pares aleatorios sin coordinador central.",
+        "Eligiendo un nodo `LEADER` único por Raft que concentra todas las lecturas y escrituras.",
+        "Consultando un archivo de lock exclusivo administrado por un servicio externo Chubby."
+      ],
+      "answer": 1,
+      "why_correct": "Apache Cassandra (inspirada en Bigtable + Dynamo) emplea un protocolo gossip descentralizado en el que los nodos intercambian estado periódicamente con pares aleatorios para conocer la disponibilidad del clúster sin coordinador central.",
+      "option_feedback": [
+        "Incorrecto: Cassandra es un sistema distribuido sin almacenamiento compartido NFS.",
+        "Correcto: la Lectura Técnica destaca el gossip protocol como pieza clave de la arquitectura sin coordinador central de Cassandra.",
+        "Incorrecto: la elección de un `LEADER` por Raft corresponde al Causal Cluster de Neo4j.",
+        "Incorrecto: Chubby es el servicio de bloqueo de Google Bigtable, no de Apache Cassandra."
+      ],
+      "key_clue": "cómo detecta Cassandra disponibilidad de nodos sin coordinador central",
+      "source": "Corte_2/Lectura_BigData_NoSQL.md — Sección 3.2.C Columnares"
+    },
+    {
+      "id": 70,
+      "group": 3,
+      "topic": "Cassandra: Nodo seed y topología Docker",
+      "q": "En el `docker-compose.yml` del Taller 9 (`MyCassandraCluster`), los tres nodos definen `CASSANDRA_SEEDS=cassandra1`, aunque Cassandra no tiene un maestro único. ¿Cuál es la función de declarar a `cassandra1` como nodo `seed`?",
+      "options": [
+        "Servir como punto de contacto inicial para que `cassandra2` y `cassandra3` descubran el clúster y se unan al anillo vía gossip.",
+        "Almacenar de forma exclusiva todas las claves primarias mientras `cassandra2` y `cassandra3` guardan solo índices.",
+        "Procesar todas las sentencias `INSERT` y `UPDATE`, dejando a los demás nodos solo para lecturas.",
+        "Ejecutar los scripts de Python de FastAPI dentro del mismo contenedor de base de datos."
+      ],
+      "answer": 0,
+      "why_correct": "Un nodo `seed` (`CASSANDRA_SEEDS=cassandra1`) actúa como punto de arranque para que los nuevos nodos (`cassandra2`, `cassandra3`) descubran y se integren al clúster `MyCassandraCluster`, sin ser un maestro único de escrituras.",
+      "option_feedback": [
+        "Correcto: coincide con el rol de `seed` descrito en la sección 2.2 y puntos clave del Taller 9.",
+        "Incorrecto: en el anillo de Cassandra todos los nodos son pares que almacenan particiones y réplicas.",
+        "Incorrecto: Cassandra no es master-slave; cualquier nodo puede coordinar lecturas y escrituras.",
+        "Incorrecto: FastAPI se ejecuta aparte con Uvicorn, no dentro del contenedor `cassandra1`."
+      ],
+      "key_clue": "función de CASSANDRA_SEEDS=cassandra1 en MyCassandraCluster",
+      "source": "Corte_2/Taller_9_Cassandra.md — Secciones 2.2, 2.3 y Puntos clave"
+    },
+    {
+      "id": 71,
+      "group": 3,
+      "topic": "Cassandra: Healthcheck y verificación del clúster",
+      "q": "En el Taller 9, ¿cómo valida Docker Compose que cada contenedor de Cassandra está saludable y qué comando se usa dentro de `cqlsh` para confirmar que los tres nodos forman parte del clúster?",
+      "options": [
+        "Healthcheck con `nodetool statusgossip` = `'running'` cada 30 s y `DESCRIBE CLUSTER` en `cqlsh`.",
+        "Healthcheck con `redis-cli ping` cada 10 s y verificación en shell con `INFO replication`.",
+        "Healthcheck sobre el puerto interno Raft `7000` y verificación con `:cluster status`.",
+        "Healthcheck con `mongosh --eval rs.status()` cada 30 s y verificación con `SHOW NODES`."
+      ],
+      "answer": 0,
+      "why_correct": "Cada servicio de Cassandra en el Taller 9 incluye un `healthcheck` con `[ $$(nodetool statusgossip) = 'running' ] || exit 1` cada `30s` (`timeout: 10s`, `retries: 5`), y en `cqlsh` se valida con `DESCRIBE CLUSTER`.",
+      "option_feedback": [
+        "Correcto: reproduce con exactitud el `healthcheck` de `docker-compose.yml` y el comando de `cqlsh` del Taller 9.",
+        "Incorrecto: `redis-cli` e `INFO replication` pertenecen al Taller 8 (Redis).",
+        "Incorrecto: Raft `7000` y `:cluster status` corresponden al Taller 7 (Neo4j).",
+        "Incorrecto: `mongosh` y `rs.status()` corresponden al Taller 6 (MongoDB)."
+      ],
+      "key_clue": "healthcheck en docker-compose y verificación en cqlsh del Taller 9",
+      "source": "Corte_2/Taller_9_Cassandra.md — Secciones 2.2, 2.3 y 3.1"
+    },
+    {
+      "id": 72,
+      "group": 3,
+      "topic": "Cassandra: Creación de Keyspace y factor de réplica",
+      "q": "En el clúster de 3 nodos del Taller 9 se ejecuta:\n`CREATE KEYSPACE ecommerce_ks WITH replication = {'class': 'SimpleStrategy', 'replication_factor': 3};`\n¿Qué implica esta configuración sobre el almacenamiento de las filas insertadas en `ecommerce_ks`?",
+      "options": [
+        "Que cada dato insertado en el keyspace se replica en los 3 nodos del clúster.",
+        "Que la tabla solo podrá almacenar como máximo 3 órdenes por usuario.",
+        "Que cada partición se guarda en un solo nodo y los otros dos actúan como caché en memoria.",
+        "Que Cassandra activará automáticamente transacciones ACID multi-tabla sobre `ecommerce_ks`."
+      ],
+      "answer": 0,
+      "why_correct": "Un `replication_factor: 3` en un clúster de 3 nodos indica que cada partición de datos del keyspace `ecommerce_ks` mantiene 3 copias completas repartidas entre los 3 nodos.",
+      "option_feedback": [
+        "Correcto: `replication_factor: 3` en 3 nodos garantiza copia completa en cada uno de los tres nodos.",
+        "Incorrecto: el factor de réplica controla la redundancia entre nodos, no la cantidad de filas por usuario.",
+        "Incorrecto: `replication_factor: 3` implica tres réplicas completas persistentes, no un único nodo con dos cachés.",
+        "Incorrecto: la replicación no introduce transacciones ACID multi-tabla en Cassandra."
+      ],
+      "key_clue": "SimpleStrategy con replication_factor: 3 en clúster de 3 nodos",
+      "source": "Corte_2/Taller_9_Cassandra.md — Sección 3.2 Keyspace, tabla y CRUD en CQL"
+    },
+    {
+      "id": 73,
+      "group": 3,
+      "topic": "Cassandra: Partition Key y Clustering Key",
+      "q": "En la tabla `ordenes_por_usuario` del Taller 9 se define `PRIMARY KEY ((user_id), order_id)`. ¿Qué rol cumple cada columna dentro de esta clave primaria compuesta?",
+      "options": [
+        "`user_id` es un índice secundario opcional y `order_id` es la única columna filtrable.",
+        "Ambas columnas juntas forman una partition key compuesta sin ninguna clustering key.",
+        "`user_id` es la partition key (ubica la partición) y `order_id` es la clustering key (ordena filas).",
+        "`order_id` es la partition key principal y `user_id` es una clave foránea hacia `usuarios`."
+      ],
+      "answer": 2,
+      "why_correct": "En `PRIMARY KEY ((user_id), order_id)`, el primer grupo entre paréntesis (`user_id`) es la partition key que define la distribución en el clúster, y `order_id` es la clustering key que identifica y ordena las órdenes dentro de la partición del usuario.",
+      "option_feedback": [
+        "Incorrecto: en `SELECT` por usuario es obligatorio filtrar por la partition key `user_id`, no por `order_id`.",
+        "Incorrecto: para que ambas fueran partition key compuesta la sintaxis sería `PRIMARY KEY ((user_id, order_id))`.",
+        "Correcto: coincide exactamente con el modelo de `ordenes_por_usuario` explicado en la sección 3.2 del Taller 9.",
+        "Incorrecto: Cassandra no tiene llaves foráneas y la sintaxis `((user_id), order_id)` coloca a `user_id` como partition key."
+      ],
+      "key_clue": "PRIMARY KEY ((user_id), order_id) en ordenes_por_usuario",
+      "source": "Corte_2/Taller_9_Cassandra.md — Sección 3.2 Keyspace, tabla y CRUD en CQL"
+    },
+    {
+      "id": 74,
+      "group": 3,
+      "topic": "Cassandra: Restricción de partition key en SELECT",
+      "q": "Dada la tabla `ordenes_por_usuario` con `PRIMARY KEY ((user_id), order_id)`, un desarrollador intenta ejecutar `SELECT * FROM ordenes_por_usuario WHERE product_name = 'Laptop';` sin especificar `user_id`. ¿Por qué Cassandra rechaza o desaconseja esta consulta?",
+      "options": [
+        "Porque `SELECT *` solo está permitido cuando se incluye la cláusula `IF EXISTS`.",
+        "Porque CQL no soporta el operador de igualdad `=` sobre columnas de tipo `text`.",
+        "Porque `product_name` debe descomponerse primero con `$unwind` antes de filtrarse.",
+        "Porque la tabla exige filtrar por la partition key (`user_id`) para ubicar la partición."
+      ],
+      "answer": 3,
+      "why_correct": "Cassandra diseña tablas orientadas a consultas específicas: para consultar `ordenes_por_usuario` eficientemente es obligatorio especificar la partition key (`WHERE user_id = 101`) para que el coordinador sepa a qué partición ir.",
+      "option_feedback": [
+        "Incorrecto: `IF EXISTS` se usa en operaciones condicionales como `UPDATE` o `DELETE`, no en `SELECT`.",
+        "Incorrecto: CQL sí admite comparaciones de igualdad sobre `text` cuando la columna forma parte adecuada de la clave o de un índice.",
+        "Incorrecto: `$unwind` pertenece al framework de agregación de MongoDB, no a CQL.",
+        "Correcto: el Taller 9 recalca explícitamente que especificar la partition key en `WHERE` es obligatorio para consultar órdenes de un usuario."
+      ],
+      "key_clue": "consultar por product_name omitiendo la partition key user_id",
+      "source": "Corte_2/Taller_9_Cassandra.md — Sección 3.2 y Puntos clave"
+    },
+    {
+      "id": 75,
+      "group": 3,
+      "topic": "Cassandra: Clave primaria completa en UPDATE y DELETE",
+      "q": "Un estudiante intenta actualizar la cantidad de una orden en `cqlsh` ejecutando:\n`UPDATE ordenes_por_usuario SET quantity = 3 WHERE order_id = 895b6c60-d261-11e9-963d-000000000000;`\n¿Qué falta en la cláusula `WHERE` según el Taller 9?",
+      "options": [
+        "Falta incluir `order_date` porque todas las columnas de tipo `timestamp` son obligatorias en `WHERE`.",
+        "Falta especificar la partition key (`user_id = 101`), ya que tanto `UPDATE` como `DELETE` requieren la clave primaria completa (`user_id` y `order_id`).",
+        "No falta nada porque `order_id` es un UUID único global y Cassandra localiza la fila automáticamente.",
+        "Falta agregar `DETACH` antes de `UPDATE` para desvincular la orden del usuario."
+      ],
+      "answer": 1,
+      "why_correct": "En Cassandra, `UPDATE` y `DELETE` sobre una fila específica requieren ambos componentes de la clave primaria (`WHERE user_id = ... AND order_id = ...`) para identificar la partición y la fila dentro de ella.",
+      "option_feedback": [
+        "Incorrecto: `order_date` no forma parte de la `PRIMARY KEY` de `ordenes_por_usuario`.",
+        "Correcto: el Taller 9 enfatiza que tanto `UPDATE` como `DELETE` deben incluir `user_id` y `order_id` en el `WHERE`.",
+        "Incorrecto: aunque `order_id` sea un UUID único, sin la partition key `user_id` Cassandra no sabe en qué partición del anillo buscar.",
+        "Incorrecto: `DETACH` pertenece a Cypher (Neo4j), no a CQL."
+      ],
+      "key_clue": "UPDATE en CQL filtrando solo por order_id sin user_id",
+      "source": "Corte_2/Taller_9_Cassandra.md — Sección 3.2 y Puntos clave"
+    },
+    {
+      "id": 76,
+      "group": 3,
+      "topic": "Cassandra + FastAPI: Cláusula IF EXISTS y [applied]",
+      "q": "En `PUT /ordenes/{user_id}/{order_id}` de `app.py` (Taller 9), la sentencia CQL incluye `IF EXISTS` al final del `UPDATE` y luego evalúa `if not result.one().get('[applied]'):`. ¿Qué problema evita este patrón?",
+      "options": [
+        "Evita tener que convertir `order_id` al tipo `UUID` dentro del endpoint FastAPI.",
+        "Evita que la consulta falle cuando el clúster tiene menos de cinco nodos activos.",
+        "Evita un upsert silencioso si la orden no existe y permite responder HTTP `404`.",
+        "Evita que el campo `quantity` reciba valores negativos enviados desde Pydantic."
+      ],
+      "answer": 2,
+      "why_correct": "Sin `IF EXISTS`, un `UPDATE` en Cassandra sobre una clave inexistente actúa como inserción (upsert); al añadir `IF EXISTS` y verificar `result.one().get('[applied]')`, la API detecta que no existía y lanza `HTTPException(status_code=404)`.",
+      "option_feedback": [
+        "Incorrecto: la firma del endpoint ya tipa `order_id: UUID` en FastAPI.",
+        "Incorrecto: el clúster del taller tiene 3 nodos, no 5.",
+        "Correcto: los puntos clave del Taller 9 destacan el uso de `IF EXISTS` y `result.one().get('[applied]')` para retornar HTTP `404`.",
+        "Incorrecto: validar rangos numéricos corresponde a Pydantic, no a `IF EXISTS` en CQL."
+      ],
+      "key_clue": "UPDATE ... IF EXISTS y result.one().get('[applied]') en app.py",
+      "source": "Corte_2/Taller_9_Cassandra.md — Secciones 4.2, 4.3 y Puntos clave"
+    },
+    {
+      "id": 77,
+      "group": 3,
+      "topic": "Cassandra + FastAPI: Generación de UUID y timestamp en POST",
+      "q": "En el endpoint `POST /ordenes` del Taller 9, el cuerpo JSON (`Order`) solo envía `user_id`, `product_name`, `quantity` y `price`. ¿Cómo se completan las columnas `order_id` y `order_date` al insertar en Cassandra?",
+      "options": [
+        "`order_id` se genera en Python con `uuid1()` y `order_date` se asigna en CQL mediante `toTimestamp(now())`.",
+        "`order_id` se lee desde un contador en Redis y `order_date` se deja como `null`.",
+        "Ambas se generan automáticamente mediante un campo `AUTO_INCREMENT` en Cassandra.",
+        "FastAPI obliga al cliente a enviar ambos valores en los encabezados HTTP."
+      ],
+      "answer": 0,
+      "why_correct": "En `create_order` de `app.py`, el servidor genera `order_id = uuid1()` en Python y pasa la sentencia `INSERT ... VALUES (%s, %s, toTimestamp(now()), %s, %s, %s)` a `session.execute(...)`, retornando HTTP `201`.",
+      "option_feedback": [
+        "Correcto: coincide exactamente con la tabla de endpoints y el código de `app.py` del Taller 9.",
+        "Incorrecto: la API del Taller 9 no depende de Redis ni deja `order_date` nulo.",
+        "Incorrecto: Cassandra no utiliza columnas `AUTO_INCREMENT` como SQL tradicional.",
+        "Incorrecto: ninguno de los dos campos se solicita en encabezados HTTP."
+      ],
+      "key_clue": "cómo se generan order_id y order_date en POST /ordenes",
+      "source": "Corte_2/Taller_9_Cassandra.md — Secciones 4.2 y 4.3"
+    },
+    {
+      "id": 78,
+      "group": 3,
+      "topic": "Cassandra + FastAPI: Validación en DELETE",
+      "q": "En `app.py` del Taller 9, ¿cómo valida el endpoint `DELETE /ordenes/{user_id}/{order_id}` si la eliminación en Cassandra se aplicó y qué respuesta HTTP emite cuando la comprobación falla?",
+      "options": [
+        "Comprueba `r.delete(key) == 0` y devuelve HTTP `404` por clave inexistente.",
+        "Comprueba `result.matched_count == 0` y devuelve HTTP `500` de error interno.",
+        "Comprueba `result.deleted_count == 0` y devuelve HTTP `400` con detalle de error.",
+        "Comprueba `not result.was_applied` y lanza `HTTPException(status_code=404)`."
+      ],
+      "answer": 3,
+      "why_correct": "En `delete_order` de `app.py`, tras `result = session.execute(query, (user_id, order_id))`, se evalúa `if not result.was_applied:` para lanzar `HTTPException(status_code=404, detail=\"Orden no encontrada.\")`.",
+      "option_feedback": [
+        "Incorrecto: `r.delete(...) == 0` corresponde al Taller 8 (Redis).",
+        "Incorrecto: `matched_count` corresponde a `update_one` en PyMongo.",
+        "Incorrecto: `deleted_count` es propio de PyMongo (Taller 6) y el código de error no es `400`.",
+        "Correcto: refleja exactamente la implementación del endpoint `DELETE` en `app.py` del Taller 9."
+      ],
+      "key_clue": "validación de DELETE en app.py con cassandra-driver",
+      "source": "Corte_2/Taller_9_Cassandra.md — Secciones 4.2 y 4.3"
+    },
+    {
+      "id": 79,
+      "group": 3,
+      "topic": "Cassandra + FastAPI: Resolución de CASSANDRA_HOSTS",
+      "q": "Al revisar el `docker-compose.yml` y el `.env` del Taller 9, se observa que `.env` declara `CASSANDRA_HOSTS=cassandra1,cassandra2,cassandra3`, mientras que solo `cassandra1` expone `9042:9042` al host. Si corres Uvicorn en tu host local fuera de Docker, ¿qué ajuste exige `CASSANDRA_HOSTS`?",
+      "options": [
+        "Apuntar a `localhost` (default en `app.py`), pues `cassandra1` expone `9042` al host.",
+        "Cambiar el puerto del driver a `7687` para conectarse por Bolt a los tres nodos.",
+        "Sustituir `Cluster(CASSANDRA_HOSTS)` por `MongoClient(CASSANDRA_HOSTS)` en `app.py`.",
+        "Eliminar los volúmenes `./data2` y `./data3` para dejar solo a `cassandra1` activo."
+      ],
+      "answer": 0,
+      "why_correct": "Los nombres `cassandra1,cassandra2,cassandra3` son hostnames de la red interna de Docker; al ejecutar la API en el host local, debe conectarse a `localhost` (puerto `9042` expuesto por `cassandra1`), previsto como default en `os.getenv(\"CASSANDRA_HOSTS\", \"localhost\")`.",
+      "option_feedback": [
+        "Correcto: es la última trampa documentada explícitamente en los puntos clave del Taller 9.",
+        "Incorrecto: `7687` y Bolt son de Neo4j; Cassandra usa el protocolo nativo CQL en el puerto `9042`.",
+        "Incorrecto: `MongoClient` es el cliente de MongoDB, incompatible con Cassandra.",
+        "Incorrecto: los nodos `cassandra2` y `cassandra3` siguen formando el clúster internamente aunque solo `cassandra1` publique `9042`."
+      ],
+      "key_clue": "CASSANDRA_HOSTS=cassandra1,cassandra2,cassandra3 al ejecutar la API en el host local",
+      "source": "Corte_2/Taller_9_Cassandra.md — Secciones 2.2, 4.1 y Puntos clave"
+    },
+    {
+      "id": 80,
+      "group": 3,
+      "topic": "Decisión de diseño: Redis vs. Cassandra",
+      "q": "Una plataforma global necesita resolver dos cargas distintas: (C1) gestionar carritos de compra temporales con lecturas y escrituras instantáneas en memoria por ID de sesión; y (C2) registrar millones de lecturas continuas por segundo de sensores RFID de bodega e historial de reproducción global con consistencia ajustable. ¿Qué elección es la más adecuada?",
+      "options": [
+        "Cassandra para ambas cargas porque su lenguaje CQL elimina la necesidad de cachés en RAM.",
+        "Redis para ambas cargas porque `--appendonly yes` sustituye al anillo y a los LSM-Trees.",
+        "Redis para C1 (latencia mínima en memoria) y Cassandra para C2 (escritura masiva columnar).",
+        "Cassandra para C1 por su almacenamiento en memoria pura y Redis para C2 por sus LSM-Trees."
+      ],
+      "answer": 2,
+      "why_correct": "Tanto la Guía (caso TiendaXpress) como la Lectura Técnica (casos Netflix/Amazon/Redis) asignan Redis a carritos de compra y cachés de latencia mínima por clave de sesión, y Apache Cassandra a escritura masiva continua de sensores o historiales globales con consistencia ajustable.",
+      "option_feedback": [
+        "Incorrecto: Cassandra no sustituye la latencia en memoria de un almacén clave-valor como Redis para sesiones/carritos.",
+        "Incorrecto: AOF en Redis provee persistencia, pero no reemplaza la arquitectura columnar distribuida de Cassandra para ingesta masiva histórica.",
+        "Correcto: refleja exactamente las fortalezas y casos documentados de Redis y Cassandra en el Corte 2.",
+        "Incorrecto: invierte ambas tecnologías y sus mecanismos internos (Redis opera en memoria; Cassandra usa LSM-Trees)."
+      ],
+      "key_clue": "carritos por ID de sesión en memoria (C1) vs. sensores RFID / historial masivo continuo (C2)",
+      "source": "Corte_2/Guia_BigData_NoSQL.md — Secciones 4.1, 4.3, 6.3 y 7"
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+raw/
+tmp_extracted/
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db
+Simulacros_BigData_NoSQL_80_preguntas.html
