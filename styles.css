@@ -209,6 +209,19 @@ label {
   gap: 6px;
 }
 
+.pill-active {
+  background: #087e83;
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.attempt-scope {
+  margin: 8px 0 4px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: #087e83;
+}
+
 .quiz-topbar {
   margin-bottom: 6px;
 }

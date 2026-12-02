@@ -32,6 +32,13 @@
           </select>
         </div>
 
+        <div class="field field-full">
+          <label for="group-select">Tema / Bloque</label>
+          <select id="group-select" disabled>
+            <option value="all">Todos los temas</option>
+          </select>
+        </div>
+
         <div id="quiz-meta" class="quiz-meta" hidden>
           <p id="quiz-meta-subtitle" class="quiz-meta-subtitle"></p>
           <div class="row between meta-stats">
@@ -89,6 +96,8 @@
         </div>
       </div>
 
+      <p id="quiz-scope" class="attempt-scope" hidden></p>
+
       <div class="bar" aria-hidden="true"><div class="fill" id="fill"></div></div>
 
       <h2 id="prompt" tabindex="-1"></h2>
@@ -115,6 +124,7 @@
         <h2>Tu resultado</h2>
         <button id="results-menu" class="ghost small-btn" type="button">← Menú de simulacros</button>
       </div>
+      <p id="results-scope" class="attempt-scope" hidden></p>
       <p id="score" class="score"></p>
       <p id="summary"></p>
 

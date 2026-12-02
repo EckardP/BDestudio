@@ -14,6 +14,7 @@
   let pos = 0;
   let mode = 'practice';
   let wrongIds = [];
+  let attemptScopeText = '';
 
   function shuffle(arr) {
     const copy = [...arr];
@@ -98,6 +99,7 @@
           'Si abriste index.html directamente desde el disco (file://), levanta un servidor local con: python -m http.server'
       );
       $('quiz-select').disabled = true;
+      $('group-select').disabled = true;
       $('start').disabled = true;
     }
   }
@@ -127,20 +129,67 @@
     return quiz;
   }
 
+  function getSelectedGroupIndex() {
+    const val = $('group-select').value;
+    if (!val || val === 'all') return null;
+    const parsed = Number.parseInt(val, 10);
+    return Number.isNaN(parsed) ? null : parsed;
+  }
+
+  function getAvailableQuestions(quiz = currentQuiz, groupIndex = getSelectedGroupIndex()) {
+    if (!quiz) return [];
+    if (groupIndex === null) return quiz.questions;
+    return quiz.questions.filter((q) => q.group === groupIndex);
+  }
+
+  function populateGroupSelector() {
+    const select = $('group-select');
+    select.replaceChildren();
+
+    if (!currentQuiz) {
+      const opt = document.createElement('option');
+      opt.value = 'all';
+      opt.textContent = 'Todos los temas';
+      select.append(opt);
+      select.disabled = true;
+      return;
+    }
+
+    const total = currentQuiz.questions.length;
+    const allOpt = document.createElement('option');
+    allOpt.value = 'all';
+    allOpt.textContent = `Todos los temas (mixto — ${total} ${total === 1 ? 'pregunta' : 'preguntas'})`;
+    select.append(allOpt);
+
+    currentQuiz.groups.forEach((groupName, idx) => {
+      const countInGroup = currentQuiz.questions.filter((q) => q.group === idx).length;
+      const opt = document.createElement('option');
+      opt.value = String(idx);
+      opt.textContent = `${groupName} (${countInGroup} ${countInGroup === 1 ? 'pregunta' : 'preguntas'})`;
+      select.append(opt);
+    });
+
+    select.value = 'all';
+    select.disabled = false;
+  }
+
   async function selectQuiz(quizId) {
     const entry = manifest.find((m) => m.id === quizId);
     if (!entry) return;
 
     showSetupError('');
     $('start').disabled = true;
+    $('group-select').disabled = true;
 
     try {
       currentQuiz = await loadQuizBank(entry);
+      populateGroupSelector();
       updateHeaderAndMeta();
       updateCountOptions();
       $('start').disabled = false;
     } catch (err) {
       currentQuiz = null;
+      populateGroupSelector();
       $('quiz-meta').hidden = true;
       showSetupError(`No se pudo cargar el simulacro seleccionado (${err.message}).`);
     }
@@ -149,11 +198,15 @@
   function updateHeaderAndMeta() {
     if (!currentQuiz) return;
 
+    const selectedGroup = getSelectedGroupIndex();
+
     $('header-tag').textContent = currentQuiz.tag || 'Bases de Datos · Simulacro';
     $('header-title').textContent = currentQuiz.title;
     $('header-subtitle').textContent = currentQuiz.subtitle || '';
     $('header-pill').textContent =
-      currentQuiz.pill || `${currentQuiz.questions.length} preguntas · ${currentQuiz.groups.length} bloques`;
+      selectedGroup !== null
+        ? `Bloque: ${currentQuiz.groups[selectedGroup]} · ${getAvailableQuestions(currentQuiz, selectedGroup).length} preguntas`
+        : (currentQuiz.pill || `${currentQuiz.questions.length} preguntas · ${currentQuiz.groups.length} bloques`);
 
     const footerSources = $('footer-sources');
     footerSources.replaceChildren();
@@ -170,9 +223,17 @@
     );
 
     $('quiz-meta-subtitle').textContent = currentQuiz.subtitle || '';
-    $('quiz-meta-counts').textContent =
-      `Banco de ${total} preguntas en ${currentQuiz.groups.length} bloques · ` +
-      `Vistas en este simulacro: ${seen.length}/${total}`;
+    if (selectedGroup !== null) {
+      const groupQuestions = getAvailableQuestions(currentQuiz, selectedGroup);
+      const seenInGroup = groupQuestions.filter((q) => seen.includes(q.id)).length;
+      $('quiz-meta-counts').textContent =
+        `Bloque seleccionado: ${groupQuestions.length} preguntas · ` +
+        `Vistas en este bloque: ${seenInGroup}/${groupQuestions.length} (Total corte: ${seen.length}/${total})`;
+    } else {
+      $('quiz-meta-counts').textContent =
+        `Banco de ${total} preguntas en ${currentQuiz.groups.length} bloques · ` +
+        `Vistas en este simulacro: ${seen.length}/${total}`;
+    }
     $('reset-seen').disabled = seen.length === 0;
 
     const groupsWrap = $('quiz-meta-groups');
@@ -180,7 +241,7 @@
     currentQuiz.groups.forEach((groupName, idx) => {
       const countInGroup = currentQuiz.questions.filter((q) => q.group === idx).length;
       const pill = document.createElement('span');
-      pill.className = 'pill';
+      pill.className = 'pill' + (selectedGroup === idx ? ' pill-active' : '');
       pill.textContent = `${groupName} (${countInGroup})`;
       groupsWrap.append(pill);
     });
@@ -191,35 +252,47 @@
   function updateCountOptions() {
     if (!currentQuiz) return;
 
-    const total = currentQuiz.questions.length;
+    const selectedGroup = getSelectedGroupIndex();
+    const isFiltered = selectedGroup !== null;
+    const available = getAvailableQuestions(currentQuiz, selectedGroup).length;
     const countSelect = $('count');
     const previousVal = countSelect.value;
 
-    const opt20 = countSelect.querySelector('option[value="20"]');
-    const opt40 = countSelect.querySelector('option[value="40"]');
-    const optAll = countSelect.querySelector('option[value="all"]');
+    const presets = [];
+    if (isFiltered) {
+      if (available > 10) presets.push({ value: '10', label: '10 · Repaso rápido' });
+      if (available > 20) presets.push({ value: '20', label: '20 · Repaso del bloque' });
+      if (available > 40) presets.push({ value: '40', label: '40 · Repaso amplio' });
+    } else {
+      if (available > 20) presets.push({ value: '20', label: '20 · Repaso mixto' });
+      if (available > 40) presets.push({ value: '40', label: '40 · Repaso amplio' });
+    }
+    presets.push({ value: 'all', label: `${available} (Todas)` });
+    presets.push({ value: 'custom', label: `Personalizada (1–${available})` });
 
-    opt20.disabled = total < 20;
-    opt20.textContent = total < 20 ? '20 · (el banco tiene menos de 20)' : '20 · Repaso mixto';
-
-    opt40.disabled = total < 40;
-    opt40.textContent = total < 40 ? '40 · (el banco tiene menos de 40)' : '40 · Repaso amplio';
-
-    optAll.textContent = `Todas (${total} preguntas)`;
+    countSelect.replaceChildren();
+    presets.forEach(({ value, label }) => {
+      const opt = document.createElement('option');
+      opt.value = value;
+      opt.textContent = label;
+      countSelect.append(opt);
+    });
 
     const customInput = $('custom-count');
-    customInput.max = String(total);
-    if (Number(customInput.value) > total || Number(customInput.value) < 1) {
-      customInput.value = String(Math.min(10, total));
+    customInput.min = '1';
+    customInput.max = String(Math.max(1, available));
+    const currentCustom = Number.parseInt(customInput.value, 10);
+    if (Number.isNaN(currentCustom) || currentCustom > available || currentCustom < 1) {
+      customInput.value = String(Math.min(10, Math.max(1, available)));
     }
 
-    if (
-      (previousVal === '20' && opt20.disabled) ||
-      (previousVal === '40' && opt40.disabled)
-    ) {
+    const validValues = new Set(presets.map((p) => p.value));
+    if (previousVal && validValues.has(previousVal)) {
+      countSelect.value = previousVal;
+    } else if (!isFiltered && validValues.has('20')) {
+      countSelect.value = '20';
+    } else {
       countSelect.value = 'all';
-    } else if (!previousVal) {
-      countSelect.value = total >= 20 ? '20' : 'all';
     }
 
     toggleCustomInput();
@@ -231,21 +304,40 @@
   }
 
   function getRequestedCount() {
-    const total = currentQuiz.questions.length;
+    const available = getAvailableQuestions().length;
     const val = $('count').value;
-    if (val === 'all') return total;
+    if (val === 'all') return available;
     if (val === 'custom') {
       const parsed = Number.parseInt($('custom-count').value, 10);
       if (Number.isNaN(parsed) || parsed < 1) return 1;
-      return Math.min(parsed, total);
+      return Math.min(parsed, available);
     }
-    return Math.min(Number.parseInt(val, 10) || 20, total);
+    return Math.min(Number.parseInt(val, 10) || available, available);
   }
 
-  function chooseQuestions(quiz, requestedCount) {
+  function chooseQuestions(quiz, requestedCount, groupIndex = null) {
     const bank = quiz.questions;
-    const n = Math.min(requestedCount, bank.length);
     const seen = getSeen(quiz.id);
+
+    if (groupIndex !== null) {
+      const pool = bank.filter((q) => q.group === groupIndex);
+      const n = Math.min(requestedCount, pool.length);
+      const fresh = shuffle(pool.filter((q) => !seen.includes(q.id)));
+      const old = shuffle(pool.filter((q) => seen.includes(q.id)));
+      const selected = fresh.concat(old).slice(0, n);
+
+      let nextSeen = [...new Set(seen.concat(selected.map((q) => q.id)))];
+      const poolIds = new Set(pool.map((q) => q.id));
+      const seenInPoolCount = nextSeen.filter((id) => poolIds.has(id)).length;
+      if (seenInPoolCount >= pool.length) {
+        nextSeen = nextSeen.filter((id) => !poolIds.has(id));
+      }
+      saveSeen(quiz.id, nextSeen);
+
+      return selected;
+    }
+
+    const n = Math.min(requestedCount, bank.length);
 
     const groupIndices = quiz.groups
       .map((_, idx) => idx)
@@ -317,14 +409,30 @@
     if (!currentQuiz) return;
 
     mode = $('mode').value;
+    const selectedGroup = getSelectedGroupIndex();
     const sourceQuestions = specificIds
       ? currentQuiz.questions.filter((q) => specificIds.includes(q.id))
-      : chooseQuestions(currentQuiz, getRequestedCount());
+      : chooseQuestions(currentQuiz, getRequestedCount(), selectedGroup);
 
     items = shuffle(sourceQuestions).map(prepareQuestionItem);
     answers = Array(items.length).fill(null);
     checked = Array(items.length).fill(false);
     pos = 0;
+
+    if (specificIds) {
+      attemptScopeText = `Repaso de errores · ${items.length} ${items.length === 1 ? 'pregunta' : 'preguntas'}`;
+    } else if (selectedGroup !== null) {
+      const groupName = currentQuiz.groups[selectedGroup] || `Bloque ${selectedGroup + 1}`;
+      attemptScopeText = `Bloque específico: ${groupName} (${items.length} preguntas)`;
+    } else {
+      attemptScopeText = `Corte completo (mixto · ${items.length} preguntas)`;
+    }
+
+    $('header-pill').textContent = attemptScopeText;
+    $('quiz-scope').textContent = `Alcance del intento: ${attemptScopeText}`;
+    $('quiz-scope').hidden = false;
+    $('results-scope').textContent = `Alcance del intento: ${attemptScopeText}`;
+    $('results-scope').hidden = false;
 
     $('setup').hidden = true;
     $('results').hidden = true;
@@ -632,6 +740,11 @@
 
   $('quiz-select').addEventListener('change', (e) => {
     selectQuiz(e.target.value);
+  });
+
+  $('group-select').addEventListener('change', () => {
+    updateHeaderAndMeta();
+    updateCountOptions();
   });
 
   $('count').addEventListener('change', toggleCustomInput);
